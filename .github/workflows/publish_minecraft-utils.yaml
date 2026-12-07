@@ -7,7 +7,7 @@ on:
       - "packages/minecraft-utils/**"
 
 permissions:
-  id-token: write # Required for OIDC
+  id-token: write
   contents: read
 
 jobs:
@@ -24,8 +24,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org/
-          always-auth: true
+
+      - name: Ensure npm supports OIDC Trusted Publishing
+        run: npm install -g npm@latest
 
       - name: Install
         run: npm install --workspace=packages/minecraft-utils
@@ -34,7 +35,6 @@ jobs:
         run: npm run build --workspace=@starktma/minecraft-utils
 
       - name: Publish package
-        # NODE_AUTH_TOKEN is not needed for Trusted Publishing (OIDC)
         run: |
           set -euo pipefail
           cd packages/minecraft-utils
@@ -45,5 +45,4 @@ jobs:
             exit 0
           fi
           echo "Publishing $name@$version"
-          # --provenance requires "id-token: write" permission
           npm publish --access public --provenance
