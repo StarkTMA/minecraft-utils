@@ -14,6 +14,44 @@ TypeScript utilities for the Minecraft Bedrock Script API. Each module is its ow
 | `@starktma/minecraft-utils/entity-system` | `EntityWrapper`, `PlayerWrapper`, `EntityManager`, `PlayerManager`, `AIGoal`, `AIGoalSystem`, `EventGroup`, `SpatialTracker`, `EntityAttributeDatabase` |
 | `@starktma/minecraft-utils/game-state-machine` | `stateMachine`, `mainBranch`, `mainLevel0` |
 
+## Modules
+
+### `@starktma/minecraft-utils` (namespace)
+
+Global namespace configuration used to prefix database keys, dynamic properties, script events, and registered commands so multiple add-ons do not collide. Defaults to `starktma`; call `setNamespace` once at startup before anything else from the package runs, and read the active prefix with `getNamespace`.
+
+### `@starktma/minecraft-utils/math`
+
+Stateless math helpers for 2D/3D Bedrock development. Includes `Vector` operations, `Trigonometry` angle/direction conversions, numeric range helpers (`clamp`, `inRange`), `hexToRgba` color conversion, and a seeded `Perlin2D` generator supporting raw noise and fractal Brownian motion (fBm).
+
+### `@starktma/minecraft-utils/spatial`
+
+Generic and voxel-oriented spatial algorithms. `GraphSearch` supports breadth-first, depth-first, Dijkstra, and A* search over arbitrary graphs with configurable depth/node limits and expansion predicates. `BFSScanner` is a low-allocation flood fill over a bounded block volume designed to run inside `system.runJob`, writing into `VolumeScanResult` (a chunked 16×16×16 bitmask grid that implements `PathfindingGrid` for `AStarPathfinder`). Also exports `getBlocksInASphere` and `getBlocksInRadius` for simple region block queries.
+
+### `@starktma/minecraft-utils/blocks`
+
+Lifecycle management for custom blocks paired with backing entities. `BlockCompanion` maintains a 1-to-1 link between a custom block and a companion entity using `BlockDynamicPropertiesComponent` (requires `@minecraft/server` 2.12+). It registers the block component's placement and break handlers, cleans up orphaned or duplicate entities on spawn and load, captures optional state when a companion dies, and respawns it on the owning block on the next tick.
+
+### `@starktma/minecraft-utils/helpers`
+
+Small, mostly stateless Bedrock utility helpers. Includes `StructuresManager` for structure rotation enum mapping and center-offset rotation math, `saveInventory` / `restoreInventory` for persisting entity equipment and inventory through temporary chest structures, `getPositionRelative` / `getRelativeMovementDirection` for entity-facing coordinate math, `snapYawToGrid` / `snapLocationToGrid`, and `displayActionbar`.
+
+### `@starktma/minecraft-utils/custom-effects`
+
+Runtime system for defining and managing custom status effects on entities. `CustomEffects` (exported as the `customEffects` singleton) registers effect definitions with `onAdd`, `onTick`, and `onRemove` hooks, optional start/ambient/end sounds, and colored particles. Active effects are persisted per entity via `SimpleDatabase`, cleared when drinking a milk bucket, inspectable with an optional actionbar debug HUD, and synchronized across packs through script events under `<namespace>_effects`.
+
+### `@starktma/minecraft-utils/database`
+
+Persistent JSON storage backed by world or entity dynamic properties. `SimpleDatabase<T>` stores records with an `id` (`SimpleObject`), caches them in memory, provides CRUD operations, and flushes changes in batches on a configurable interval/threshold as well as on shutdown. `DatabaseManager` handles serialization and transparently splits payloads that exceed Minecraft's 32,767-character dynamic property limit. Because the constructor reads the world, instantiate subclasses after the world has loaded.
+
+### `@starktma/minecraft-utils/entity-system`
+
+Object-oriented entity and player lifecycle framework. `EntityWrapper` / `PlayerWrapper` wrap Bedrock entities with delegated properties, attribute persistence (`EntityAttributeDatabase`), and lifecycle hooks driven by `EntityManager` / `PlayerManager` and `EventGroup`. Also includes priority-based generator AI (`AIGoal`, `AIGoalSystem`) scheduled with `system.runJob`, and an opt-in grid-bucketed `SpatialTracker` supporting distance, range, and field-of-view queries.
+
+### `@starktma/minecraft-utils/game-state-machine`
+
+Branch, level, and player state orchestration for maps and add-ons (still under development). Exports `stateMachine`, `mainBranch`, and `mainLevel0`, along with internal `Branch` pathways, `Level` lifecycle hooks, player join/leave/respawn/death transitions, and persistent `BranchDatabase` / `PlayerDatabase` storage. Registers a `<namespace>:gamestate` custom command supporting `reset` and `jump_level <level>`.
+
 ## Source layout
 
 ```
@@ -36,80 +74,3 @@ Naming conventions (enforced via `npm run lint` / Biome):
 - Constants (`static readonly` class properties and module-level primitives/tables): `UPPER_SNAKE_CASE`
 
 Each module's `index.ts` only re-exports explicitly.
-
-## Namespace
-
-Identifiers, database keys and event names are prefixed with a namespace, `starktma` by default. Set yours once, before anything else from the package runs:
-
-```typescript
-import { setNamespace } from "@starktma/minecraft-utils";
-
-setNamespace("myproject");
-```
-
-## database
-
-`SimpleDatabase<T>` stores objects with an `id` in a dynamic property of the world, or of an entity. `DatabaseManager` handles the JSON serialisation and splits values that exceed the dynamic property size limit.
-
-```typescript
-import { Vector3 } from "@minecraft/server";
-import { SimpleDatabase, SimpleObject } from "@starktma/minecraft-utils/database";
-
-interface Home extends SimpleObject {
-	location: Vector3;
-}
-
-class Homes extends SimpleDatabase<Home> {
-	private static instance: Homes | undefined;
-
-	private constructor() {
-		super("homes");
-	}
-
-	static get(): Homes {
-		return (Homes.instance ??= new Homes());
-	}
-}
-```
-
-The constructor reads the world, so create the instance after the world has loaded.
-
-## spatial
-
-`GraphSearch` supports breadth-first, depth-first, Dijkstra, and A* search over any graph. You give it how to find a node's neighbours and how to tell nodes apart, and each visit carries its depth, cost, and the visit it came from.
-
-```typescript
-import { GraphSearch } from "@starktma/minecraft-utils/spatial";
-
-const search = new GraphSearch<Pipe>(
-	(pipe) => pipe.connectedPipes,
-	(pipe) => Vector.stringify(pipe.location),
-);
-for (const visit of search.breadthFirst(start, 512)) {
-	visit.node;
-	visit.depth;
-	GraphSearch.pathTo(visit);
-}
-```
-
-`BFSScanner` is a low-level flood fill over a bounded block volume, written to avoid allocations, and meant to run inside `system.runJob`.
-
-## game-state-machine
-
-Manages branches, levels and player states for maps and add-ons. It is still under development.
-
-```typescript
-import { stateMachine } from "@starktma/minecraft-utils/game-state-machine";
-
-const branch = stateMachine.createBranch("myCustomBranch");
-const level1 = branch.addLevel("level1", true);
-
-level1.events.onPlayerJoinLevel((player) => {
-	// ...
-});
-```
-
-- **StateMachine:** branches, levels and player states.
-- **Branch:** a pathway holding several levels.
-- **Level:** one level with its own lifecycle and events.
-- **BranchDatabase, PlayerDatabase:** persistent branch and player data.
