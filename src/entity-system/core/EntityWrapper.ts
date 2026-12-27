@@ -16,11 +16,11 @@ import {
 	Effect,
 	EffectType,
 } from "@minecraft/server";
-import { getNamespace } from "../constants";
+import { getNamespace } from "../../namespace";
 import { EntityAttributeDatabase } from "./EntityAttributeDatabase";
 import type { EntityManager } from "./EntityManager";
-import { AIGoal } from "./AIGoal";
-import { AIGoalSystem } from "./AIGoalSystem";
+import { AIGoal } from "../ai/AIGoal";
+import { AIGoalSystem } from "../ai/AIGoalSystem";
 
 export enum EntityEvents {
 	WorldLoad = "worldLoad",

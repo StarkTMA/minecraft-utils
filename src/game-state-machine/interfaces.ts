@@ -1,11 +1,11 @@
-export enum levelState {
+export enum LevelState {
 	INIT_LEVEL = "INIT_LEVEL",
 	LOOP = "LOOP",
 	END_LEVEL = "END_LEVEL",
 	COMPLETED = "COMPLETED",
 }
 
-export enum playerState {
+export enum PlayerState {
 	SETUP_PLAYER = "SETUP_PLAYER",
 	EXIT_PLAYER = "EXIT_PLAYER",
 }
@@ -13,7 +13,7 @@ export enum playerState {
 export interface BranchObject {
 	id: string;
 	activeLevel: string | undefined;
-	levelState: levelState;
+	levelState: LevelState;
 	levelTick: number;
 	stateTick: number;
 }
@@ -22,5 +22,5 @@ export interface PlayerObject {
 	id: string;
 	branch: string;
 	playerLevel: string;
-	playerState: playerState;
+	playerState: PlayerState;
 }

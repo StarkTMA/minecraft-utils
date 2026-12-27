@@ -6,66 +6,30 @@ import {
 	system,
 	world,
 } from "@minecraft/server";
-import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { SimpleDatabase, SimpleObject } from "../database";
 import { hexToRgba } from "../math";
-
-interface EffectObject extends SimpleObject {
-	amplifier: number;
-	duration: number;
-}
-
-interface EffectConfig {
-	id: string;
-	color: string;
-	sounds?: { ambient?: string; start?: string; end?: string };
-	particleType?: string;
-	excludedTypes?: string[];
-	onTick?: (entity: Entity, effect: EffectObject) => void;
-	onAdd?: (entity: Entity, amplifier: number, duration: number) => void;
-	onRemove?: (entity: Entity) => void;
-}
-
-interface Effect {
-	readonly id: string;
-	add(entity: Entity, amplifier: number, duration: number): void;
-	remove(entity: Entity): void;
-	has(entity: Entity): boolean;
-}
-
-interface EffectMessage {
-	entity: string;
-	effect?: string;
-	amplifier?: number;
-	duration?: number;
-	origin?: string;
-	ticks?: number;
-	except?: string[];
-}
+import { getNamespace } from "../namespace";
+import { EffectDatabase } from "./EffectDatabase";
+import { Effect, EffectConfig, EffectMessage, EffectObject } from "./interfaces";
 
 const DEFAULT_EXCLUDED_TYPES = [
 	"minecraft:item",
 	"minecraft:arrow",
 	"minecraft:xp_orb",
 ];
-const EVENT_NAMESPACE = "starkeffects";
+function eventNamespace(): string {
+	return `${getNamespace()}_effects`;
+}
 const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
-class EffectDatabase extends SimpleDatabase<EffectObject> {
-	constructor(entity: Entity) {
-		super("effects", entity, 1, 1);
-	}
-}
-
-class EffectManager {
-	private static instance: EffectManager;
+export class CustomEffects {
+	private static instance: CustomEffects;
 	private configs = new Map<string, EffectConfig>();
 	private tracked = new Map<string, Entity>();
 	private databases = new Map<string, EffectDatabase>();
 	private readonly origin = Math.random().toString(36).slice(2);
 
-	static getInstance(): EffectManager {
-		return (EffectManager.instance ??= new EffectManager());
+	static getInstance(): CustomEffects {
+		return (CustomEffects.instance ??= new CustomEffects());
 	}
 
 	private constructor() {}
@@ -149,7 +113,7 @@ class EffectManager {
 		system.afterEvents.scriptEventReceive.subscribe(
 			(event) => this.receive(event.id, event.message),
 			{
-				namespaces: [EVENT_NAMESPACE],
+				namespaces: [eventNamespace()],
 			},
 		);
 
@@ -165,7 +129,7 @@ class EffectManager {
 			this.untrack(deadEntity.id),
 		);
 		world.afterEvents.itemCompleteUse.subscribe((event) => {
-			if (event.itemStack.typeId === MinecraftItemTypes.MilkBucket)
+			if (event.itemStack.typeId === "minecraft:milk_bucket")
 				this.removeAllEffects(event.source);
 		});
 
@@ -274,7 +238,7 @@ class EffectManager {
 	}
 
 	private send(action: "add" | "remove" | "extend", message: EffectMessage): void {
-		system.sendScriptEvent(`${EVENT_NAMESPACE}:${action}`, JSON.stringify(message));
+		system.sendScriptEvent(`${eventNamespace()}:${action}`, JSON.stringify(message));
 	}
 
 	private receive(eventId: string, raw: string): void {
@@ -287,7 +251,8 @@ class EffectManager {
 		const entity = world.getEntity(message.entity);
 		if (!entity?.isValid) return;
 
-		if (eventId === `${EVENT_NAMESPACE}:extend`) {
+		const ns = eventNamespace();
+		if (eventId === `${ns}:extend`) {
 			if (message.origin !== this.origin) {
 				this.extendLocal(entity, message.ticks ?? 0, message.except ?? []);
 			}
@@ -295,14 +260,14 @@ class EffectManager {
 		}
 		if (!message.effect || !this.configs.has(message.effect)) return;
 
-		if (eventId === `${EVENT_NAMESPACE}:add`) {
+		if (eventId === `${ns}:add`) {
 			this.addEffect(
 				entity,
 				message.effect,
 				message.amplifier ?? 0,
 				message.duration ?? 0,
 			);
-		} else if (eventId === `${EVENT_NAMESPACE}:remove`) {
+		} else if (eventId === `${ns}:remove`) {
 			this.removeEffect(entity, message.effect);
 		}
 	}
@@ -341,6 +306,4 @@ class EffectManager {
 	}
 }
 
-const effectManager = EffectManager.getInstance();
-
-export { EffectManager, effectManager, EffectObject, EffectConfig, Effect };
+export const customEffects = CustomEffects.getInstance();

@@ -1,5 +1,5 @@
 import { Vector2, Vector3 } from "@minecraft/server";
-import { Trigonometry } from "../math";
+import { Trigonometry } from "../../math";
 
 /**
  * Snaps an angle to the nearest grid size.
@@ -25,8 +25,6 @@ export function snapLocationToGrid(
 	yaw: Vector2,
 	gridSize: number = 1,
 ): Vector3 {
-	const snappedYaw = snapYawToGrid(yaw.y);
-
 	return {
 		x: Math.floor(location.x / gridSize) * gridSize,
 		y: Math.floor(location.y / gridSize) * gridSize,

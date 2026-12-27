@@ -13,7 +13,7 @@ let _namespace: string = "starktma"; // Default namespace
  *
  * @example
  * ```typescript
- * import { setNamespace } from "@starktma/minecraft-utils/config";
+ * import { setNamespace } from "@starktma/minecraft-utils";
  *
  * // Set your custom namespace
  * setNamespace("myproject");

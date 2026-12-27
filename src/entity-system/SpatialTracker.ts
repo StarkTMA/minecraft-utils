@@ -5,8 +5,8 @@
 
 import { Vector2, Vector3 } from "@minecraft/server";
 import { Trigonometry } from "../math";
-import { EntityWrapper, EntityEvents } from "./EntityWrapper";
-import type { EntityManager } from "./EntityManager";
+import { EntityWrapper, EntityEvents } from "./core/EntityWrapper";
+import type { EntityManager } from "./core/EntityManager";
 
 export interface SpatialDistanceEntry<T> {
 	entity: T;

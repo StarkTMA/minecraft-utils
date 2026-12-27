@@ -4,7 +4,7 @@
  */
 
 import { Entity } from "@minecraft/server";
-import { SimpleDatabase, SimpleObject } from "../database";
+import { SimpleDatabase, SimpleObject } from "../../database";
 
 export interface AttributeEntry extends SimpleObject {
 	id: string;

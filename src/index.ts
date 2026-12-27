@@ -1,2 +1,1 @@
-// Re-export constants with the new dynamic namespace
-export { getNamespace, setNamespace } from "./constants";
+export { getNamespace, setNamespace } from "./namespace";

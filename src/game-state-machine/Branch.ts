@@ -1,7 +1,7 @@
 import { BranchDatabase } from "./BranchDatabase";
 import { Level } from "./Level";
-import { levelState } from "./interfaces";
-import { getNamespace } from "../constants";
+import { LevelState } from "./interfaces";
+import { getNamespace } from "../namespace";
 
 class BranchManager {
 	protected branchDatabase: BranchDatabase = BranchDatabase.getInstance();
@@ -11,7 +11,7 @@ class BranchManager {
 
 	public identifier: string;
 	public activeLevel: string | undefined;
-	public levelState!: levelState;
+	public levelState!: LevelState;
 
 	public levelTick!: number;
 	public stateTick!: number;
@@ -28,7 +28,7 @@ class BranchManager {
 
 	public resetBranch() {
 		this.activeLevel = this.defaultActiveLevel;
-		this.levelState = levelState.INIT_LEVEL;
+		this.levelState = LevelState.INIT_LEVEL;
 		this.levelTick = 0;
 		this.stateTick = 0;
 		this.updateBranchState();
@@ -97,7 +97,7 @@ export class Branch extends BranchManager {
 
 		if (level) {
 			this.activeLevel = level.identifier;
-			this.levelState = levelState.INIT_LEVEL;
+			this.levelState = LevelState.INIT_LEVEL;
 			this.levelTick = 0;
 			this.stateTick = 0;
 			this.updateBranchState();
@@ -134,13 +134,13 @@ export class Branch extends BranchManager {
 			this.stateTick++;
 
 			// Progresses to the next level if it exists, the actual level states are handled in the level class
-			if (this.levelState == levelState.COMPLETED) {
+			if (this.levelState == LevelState.COMPLETED) {
 				const levelIDs = Array.from(this.levels.keys());
 				const nextLevelID = levelIDs[levelIDs.indexOf(level.identifier) + 1];
 				const nextLevel = this.levels.get(nextLevelID);
 
 				this.activeLevel = nextLevelID ? nextLevelID : undefined;
-				this.levelState = nextLevel ? levelState.INIT_LEVEL : levelState.COMPLETED;
+				this.levelState = nextLevel ? LevelState.INIT_LEVEL : LevelState.COMPLETED;
 				this.levelTick = 0;
 				this.stateTick = 0;
 			}

@@ -121,9 +121,6 @@ export function saveInventory(
 		);
 	});
 
-	if (clearAll) {
-	}
-
 	Array(41)
 		.fill(0)
 		.forEach((_, i) => {

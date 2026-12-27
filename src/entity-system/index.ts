@@ -1,10 +1,12 @@
-export * from "./EventGroup";
-export * from "./EntityWrapper";
-export * from "./PlayerWrapper";
-export * from "./EntityManager";
-export * from "./PlayerManager";
-export * from "./EntityAttributeDatabase";
-export * from "./AIGoal";
-export * from "./AIGoalSystem";
-
-export * from "./SpatialTracker";
+export { EventGroup } from "./core/EventGroup";
+export type { EventCallback, EventType } from "./core/EventGroup";
+export { EntityEvents, EntityWrapper } from "./core/EntityWrapper";
+export { PlayerEvents, PlayerWrapper } from "./core/PlayerWrapper";
+export { EntityManager } from "./core/EntityManager";
+export { PlayerManager } from "./core/PlayerManager";
+export { EntityAttributeDatabase } from "./core/EntityAttributeDatabase";
+export type { AttributeEntry } from "./core/EntityAttributeDatabase";
+export { AIGoal } from "./ai/AIGoal";
+export { AIGoalSystem } from "./ai/AIGoalSystem";
+export { SpatialTracker } from "./SpatialTracker";
+export type { SpatialDistanceEntry, SpatialRange } from "./SpatialTracker";

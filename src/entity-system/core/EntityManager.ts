@@ -7,8 +7,8 @@
 import { system, world, Entity } from "@minecraft/server";
 import { EntityWrapper, EntityEvents } from "./EntityWrapper";
 import { EventGroup } from "./EventGroup";
-import { AIGoal } from "./AIGoal";
-import { SpatialTracker } from "./SpatialTracker";
+import { AIGoal } from "../ai/AIGoal";
+import { SpatialTracker } from "../SpatialTracker";
 
 export abstract class EntityManager<T extends EntityWrapper = EntityWrapper> {
 	private entities = new Map<string, T>();

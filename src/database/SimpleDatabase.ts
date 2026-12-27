@@ -1,5 +1,5 @@
 import { Entity, system } from "@minecraft/server";
-import { getNamespace } from "../constants";
+import { getNamespace } from "../namespace";
 import { DatabaseManager } from "./DatabaseManager";
 import { SimpleObject } from "./interfaces";
 

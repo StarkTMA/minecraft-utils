@@ -7,7 +7,8 @@ TypeScript utilities for the Minecraft Bedrock Script API. Each module is its ow
 | `@starktma/minecraft-utils` | `setNamespace`, `getNamespace` |
 | `@starktma/minecraft-utils/math` | `Vector`, `Trigonometry`, `clamp`, `inRange`, `hexToRgba`, `Perlin2D` |
 | `@starktma/minecraft-utils/spatial` | `GraphSearch`, `BFSScanner`, `VolumeScanResult`, `AStarPathfinder`, `getBlocksInASphere`, `getBlocksInRadius` |
-| `@starktma/minecraft-utils/minecraft` | `EffectManager`, `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar` |
+| `@starktma/minecraft-utils/minecraft` | `BlockCompanion`, `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar` |
+| `@starktma/minecraft-utils/custom-effects` | `CustomEffects`, `customEffects` |
 | `@starktma/minecraft-utils/database` | `SimpleDatabase`, `SimpleObject` |
 | `@starktma/minecraft-utils/entity-system` | `EntityWrapper`, `PlayerWrapper`, `EntityManager`, `PlayerManager`, `AIGoal`, `AIGoalSystem`, `EventGroup`, `SpatialTracker`, `EntityAttributeDatabase` |
 | `@starktma/minecraft-utils/game-state-machine` | `stateMachine`, `mainBranch`, `mainLevel0` |
@@ -16,13 +17,14 @@ TypeScript utilities for the Minecraft Bedrock Script API. Each module is its ow
 
 ```
 src/
-  constants.ts            namespace configuration
+  namespace.ts            namespace configuration
   math/                   Vector, Trigonometry, numbers, color, Perlin2D
-  spatial/                graph search, volume scanning, pathfinding, block queries
-  minecraft/              EffectManager, StructuresManager, inventory, entityRelative, grid, display
+  spatial/                GraphSearch, BFSScanner, VolumeScanResult, AStarPathfinder, blockQueries
+  minecraft/              BlockCompanion, StructuresManager, helpers/ (display, entityRelative, grid, inventory)
+  custom-effects/         CustomEffects, EffectDatabase, interfaces
   database/               DatabaseManager, SimpleDatabase, interfaces
-  entity-system/          entity and player wrappers, managers, AI goals, spatial tracking
-  game-state-machine/     StateMachine, Branch, Level, BranchDatabase, PlayerDatabase, interfaces
+  entity-system/          core/ (wrappers, managers, EventGroup, EntityAttributeDatabase), ai/ (AIGoal, AIGoalSystem), SpatialTracker
+  game-state-machine/     StateMachine, StateMachineEvents, StateMachinePlayerManager, Branch, Level, BranchDatabase, PlayerDatabase, interfaces
 ```
 
 Files that hold one class are named after it in PascalCase. Files that hold a group of functions use camelCase. Each module's `index.ts` only re-exports.
@@ -66,7 +68,7 @@ The constructor reads the world, so create the instance after the world has load
 
 ## spatial
 
-`GraphSearch` is a breadth-first search over any graph. You give it how to find a node's neighbours and how to tell nodes apart, and each visit carries its depth and the visit it came from.
+`GraphSearch` supports breadth-first, depth-first, Dijkstra, and A* search over any graph. You give it how to find a node's neighbours and how to tell nodes apart, and each visit carries its depth, cost, and the visit it came from.
 
 ```typescript
 import { GraphSearch } from "@starktma/minecraft-utils/spatial";
