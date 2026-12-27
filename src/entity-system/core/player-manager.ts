@@ -1,11 +1,11 @@
 /**
- * @file PlayerManager.ts
+ * @file player-manager.ts
  * @description Specialized manager extending `EntityManager<PlayerWrapper>` for managing player instances.
  */
 
 import { world, Player } from "@minecraft/server";
-import { PlayerWrapper } from "./PlayerWrapper";
-import { EntityManager } from "./EntityManager";
+import { PlayerWrapper } from "./player-wrapper";
+import { EntityManager } from "./entity-manager";
 
 export abstract class PlayerManager<
 	T extends PlayerWrapper = PlayerWrapper,

@@ -1,8 +1,8 @@
 import * as mc from "@minecraft/server";
-import { PlayerDatabase } from "./PlayerDatabase";
-import { PlayerObject, PlayerState } from "./interfaces";
-import { Level } from "./Level";
-import { Branch } from "./Branch";
+import { PlayerDatabase } from "./player-database";
+import { PlayerObject, PlayerState } from "./types";
+import { Level } from "./level";
+import { Branch } from "./branch";
 
 export class StateMachinePlayerManager {
 	private playerDatabase: PlayerDatabase = PlayerDatabase.getInstance();
@@ -76,7 +76,7 @@ export class StateMachinePlayerManager {
 				id: player.id,
 				branch: mainBranch.identifier,
 				playerLevel: mainLevel0.identifier,
-				playerState: PlayerState.SETUP_PLAYER,
+				playerState: PlayerState.SetupPlayer,
 			});
 		}
 	}
@@ -89,21 +89,21 @@ export class StateMachinePlayerManager {
 	) {
 		if (
 			playerObject.playerLevel === currentLevel.identifier &&
-			playerObject.playerState === PlayerState.SETUP_PLAYER
+			playerObject.playerState === PlayerState.SetupPlayer
 		) {
 			currentLevel.eventTrigger.triggerPlayerJoinLevel(player);
-			playerObject.playerState = PlayerState.EXIT_PLAYER;
+			playerObject.playerState = PlayerState.ExitPlayer;
 		} else if (playerObject.playerLevel !== currentLevel.identifier) {
 			const oldLevel = branch.getLevel(playerObject.playerLevel);
 			if (
 				oldLevel &&
-				playerObject.playerState === PlayerState.EXIT_PLAYER
+				playerObject.playerState === PlayerState.ExitPlayer
 			) {
 				oldLevel.eventTrigger.triggerPlayerLeaveLevel(player);
 			}
 
 			playerObject.playerLevel = currentLevel.identifier;
-			playerObject.playerState = PlayerState.EXIT_PLAYER;
+			playerObject.playerState = PlayerState.ExitPlayer;
 			currentLevel.eventTrigger.triggerPlayerJoinLevel(player);
 		}
 
@@ -149,7 +149,7 @@ export class StateMachinePlayerManager {
 			if (!mainBranch || !mainLevel0) return;
 			playerObject.branch = mainBranch.identifier;
 			playerObject.playerLevel = mainLevel0.identifier;
-			playerObject.playerState = PlayerState.SETUP_PLAYER;
+			playerObject.playerState = PlayerState.SetupPlayer;
 			this.playerDatabase.updateObject(playerObject);
 			branch = branches.branches.get(mainBranch.identifier);
 			if (!branch) return;
@@ -161,7 +161,7 @@ export class StateMachinePlayerManager {
 			if (!mainBranch || !mainLevel0) return;
 			playerObject.branch = mainBranch.identifier;
 			playerObject.playerLevel = mainLevel0.identifier;
-			playerObject.playerState = PlayerState.SETUP_PLAYER;
+			playerObject.playerState = PlayerState.SetupPlayer;
 			mainLevel0.eventTrigger.triggerPlayerJoinServer(player);
 		} else {
 			currentLevel.eventTrigger.triggerPlayerJoinServer(player);

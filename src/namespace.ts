@@ -3,7 +3,7 @@
  * This allows consumers to set a custom namespace for their project.
  */
 
-let _namespace: string = "starktma"; // Default namespace
+let currentNamespace: string = "starktma"; // Default namespace
 
 /**
  * Sets the namespace for this package instance.
@@ -23,7 +23,7 @@ export function setNamespace(namespace: string): void {
 	if (!namespace || typeof namespace !== "string") {
 		throw new Error("Namespace must be a non-empty string");
 	}
-	_namespace = namespace;
+	currentNamespace = namespace;
 }
 
 /**
@@ -32,5 +32,5 @@ export function setNamespace(namespace: string): void {
  * @returns The current namespace
  */
 export function getNamespace(): string {
-	return _namespace;
+	return currentNamespace;
 }

@@ -1,5 +1,5 @@
 import { Vector3 } from "@minecraft/server";
-import { AStarPathfinder, PathfindingGrid } from "./AStarPathfinder";
+import { AStarPathfinder, PathfindingGrid } from "./a-star-pathfinder";
 
 interface ChunkEntry {
 	chunkX: number;

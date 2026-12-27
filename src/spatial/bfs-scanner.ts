@@ -1,5 +1,5 @@
 import { Block, Dimension, Vector3 } from "@minecraft/server";
-import { VolumeScanResult } from "./VolumeScanResult";
+import { VolumeScanResult } from "./volume-scan-result";
 
 export interface BFSScanOptions {
 	origin: Vector3;

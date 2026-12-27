@@ -1,5 +1,5 @@
 import { Vector2, Vector3, VectorXZ } from "@minecraft/server";
-import { Trigonometry } from "./Trigonometry";
+import { Trigonometry } from "./trigonometry";
 
 /**
  * A utility class for performing operations on 3D vectors.

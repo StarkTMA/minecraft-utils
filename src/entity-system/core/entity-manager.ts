@@ -1,14 +1,14 @@
 /**
- * @file EntityManager.ts
+ * @file entity-manager.ts
  * @description Abstract manager class managing collections of `EntityWrapper` instances.
  * Dispatches entity and manager lifecycle events across all registered `EventGroup` instances.
  */
 
 import { system, world, Entity } from "@minecraft/server";
-import { EntityWrapper, EntityEvents } from "./EntityWrapper";
-import { EventGroup } from "./EventGroup";
-import { AIGoal } from "../ai/AIGoal";
-import { SpatialTracker } from "../SpatialTracker";
+import { EntityWrapper, EntityEvents } from "./entity-wrapper";
+import { EventGroup } from "./event-group";
+import { AIGoal } from "../ai/ai-goal";
+import { SpatialTracker } from "../spatial-tracker";
 
 export abstract class EntityManager<T extends EntityWrapper = EntityWrapper> {
 	private entities = new Map<string, T>();
@@ -127,17 +127,17 @@ export abstract class EntityManager<T extends EntityWrapper = EntityWrapper> {
 	/**
 	 * Registers or retrieves a named EventGroup for event dispatches.
 	 */
-	registerEvents(eventID: string): { event: EventGroup<T> } {
-		let eventGroup = this.events.get(eventID);
+	registerEvents(eventId: string): { event: EventGroup<T> } {
+		let eventGroup = this.events.get(eventId);
 		if (!eventGroup) {
 			eventGroup = new EventGroup<T>(Object.values(EntityEvents));
-			this.events.set(eventID, eventGroup);
+			this.events.set(eventId, eventGroup);
 		}
 		return { event: eventGroup };
 	}
 
-	getEvents(eventID: string): EventGroup<T> | undefined {
-		return this.events.get(eventID);
+	getEvents(eventId: string): EventGroup<T> | undefined {
+		return this.events.get(eventId);
 	}
 
 	tick(): void {

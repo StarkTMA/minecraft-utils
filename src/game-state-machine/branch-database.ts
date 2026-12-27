@@ -1,4 +1,4 @@
-import { BranchObject } from "./interfaces";
+import { BranchObject } from "./types";
 import { SimpleDatabase } from "../database";
 
 export class BranchDatabase extends SimpleDatabase<BranchObject> {

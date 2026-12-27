@@ -1,6 +1,6 @@
-import { BranchDatabase } from "./BranchDatabase";
-import { Level } from "./Level";
-import { LevelState } from "./interfaces";
+import { BranchDatabase } from "./branch-database";
+import { Level } from "./level";
+import { LevelState } from "./types";
 import { getNamespace } from "../namespace";
 
 class BranchManager {
@@ -28,7 +28,7 @@ class BranchManager {
 
 	public resetBranch() {
 		this.activeLevel = this.defaultActiveLevel;
-		this.levelState = LevelState.INIT_LEVEL;
+		this.levelState = LevelState.InitLevel;
 		this.levelTick = 0;
 		this.stateTick = 0;
 		this.updateBranchState();
@@ -99,7 +99,7 @@ export class Branch extends BranchManager {
 
 		if (level) {
 			this.activeLevel = level.identifier;
-			this.levelState = LevelState.INIT_LEVEL;
+			this.levelState = LevelState.InitLevel;
 			this.levelTick = 0;
 			this.stateTick = 0;
 			this.updateBranchState();
@@ -114,12 +114,12 @@ export class Branch extends BranchManager {
 	 * @param activate - Whether to activate the level
 	 * @returns The level object
 	 */
-	addLevel(name: string, default_active: boolean = false) {
+	addLevel(name: string, defaultActive: boolean = false) {
 		const levelId = `${this.identifier}_${name}`;
 		const level = new Level(name, this.identifier, this.levels.size);
 		this.levels.set(levelId, level);
 
-		if (default_active) {
+		if (defaultActive) {
 			this.defaultActiveLevel = levelId;
 			this.updateBranchState();
 		}
@@ -136,16 +136,16 @@ export class Branch extends BranchManager {
 			this.stateTick++;
 
 			// Progresses to the next level if it exists, the actual level states are handled in the level class
-			if (this.levelState == LevelState.COMPLETED) {
-				const levelIDs = Array.from(this.levels.keys());
-				const nextLevelID =
-					levelIDs[levelIDs.indexOf(level.identifier) + 1];
-				const nextLevel = this.levels.get(nextLevelID);
+			if (this.levelState == LevelState.Completed) {
+				const levelIds = Array.from(this.levels.keys());
+				const nextLevelId =
+					levelIds[levelIds.indexOf(level.identifier) + 1];
+				const nextLevel = this.levels.get(nextLevelId);
 
-				this.activeLevel = nextLevelID ? nextLevelID : undefined;
+				this.activeLevel = nextLevelId ? nextLevelId : undefined;
 				this.levelState = nextLevel
-					? LevelState.INIT_LEVEL
-					: LevelState.COMPLETED;
+					? LevelState.InitLevel
+					: LevelState.Completed;
 				this.levelTick = 0;
 				this.stateTick = 0;
 			}

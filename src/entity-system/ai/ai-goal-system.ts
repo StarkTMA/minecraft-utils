@@ -1,10 +1,10 @@
 /**
- * @file AIGoalSystem.ts
+ * @file ai-goal-system.ts
  * @description Priority-based AI goal selector and tick executor system.
  */
 
 import { system } from "@minecraft/server";
-import { AIGoal } from "./AIGoal";
+import { AIGoal } from "./ai-goal";
 
 export class AIGoalSystem<T> {
 	public goals: AIGoal<T>[] = [];

@@ -1,2 +1,2 @@
-export { CustomEffects, customEffects } from "./CustomEffects";
-export type { Effect, EffectConfig, EffectObject } from "./interfaces";
+export { CustomEffects, customEffects } from "./custom-effects";
+export type { Effect, EffectConfig, EffectObject } from "./types";

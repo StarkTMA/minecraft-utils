@@ -1,2 +1,2 @@
-export { SimpleDatabase } from "./SimpleDatabase";
-export type { SimpleObject } from "./interfaces";
+export { SimpleDatabase } from "./simple-database";
+export type { SimpleObject } from "./types";

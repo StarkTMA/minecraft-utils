@@ -1,5 +1,5 @@
 /**
- * @file EntityAttributeDatabase.ts
+ * @file entity-attribute-database.ts
  * @description Persistent entity attribute database child class extending SimpleDatabase.
  */
 

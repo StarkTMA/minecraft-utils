@@ -19,17 +19,23 @@ TypeScript utilities for the Minecraft Bedrock Script API. Each module is its ow
 ```
 src/
   namespace.ts            namespace configuration
-  math/                   Vector, Trigonometry, numbers, color, Perlin2D
-  spatial/                GraphSearch, BFSScanner, VolumeScanResult, AStarPathfinder, blockQueries
-  blocks/                 BlockCompanion
-  helpers/                StructuresManager, display, entityRelative, grid, inventory
-  custom-effects/         CustomEffects, EffectDatabase, interfaces
-  database/               DatabaseManager, SimpleDatabase, interfaces
-  entity-system/          core/ (wrappers, managers, EventGroup, EntityAttributeDatabase), ai/ (AIGoal, AIGoalSystem), SpatialTracker
-  game-state-machine/     StateMachine, StateMachineEvents, StateMachinePlayerManager, Branch, Level, BranchDatabase, PlayerDatabase, interfaces
+  math/                   vector, trigonometry, numbers, color, perlin-2d
+  spatial/                graph-search, bfs-scanner, volume-scan-result, a-star-pathfinder, block-queries
+  blocks/                 block-companion
+  helpers/                structures-manager, display, entity-relative, grid, inventory
+  custom-effects/         custom-effects, effect-database, types
+  database/               database-manager, simple-database, types
+  entity-system/          core/ (wrappers, managers, event-group, entity-attribute-database), ai/ (ai-goal, ai-goal-system), spatial-tracker
+  game-state-machine/     state-machine, state-machine-events, state-machine-player-manager, branch, level, branch-database, player-database, types
 ```
 
-Files that hold one class are named after it in PascalCase. Files that hold a group of functions use camelCase. Each module's `index.ts` only re-exports.
+Naming conventions (enforced via `npm run lint` / Biome):
+- Files and directories: `kebab-case` (use `types.ts` for shared interfaces/enums)
+- Classes, interfaces, type aliases, enums, enum members, type parameters: `PascalCase`
+- Functions, methods, properties, parameters, variables: `camelCase`
+- Constants (`static readonly` class properties and module-level primitives/tables): `UPPER_SNAKE_CASE`
+
+Each module's `index.ts` only re-exports explicitly.
 
 ## Namespace
 

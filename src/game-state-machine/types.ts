@@ -1,13 +1,13 @@
 export enum LevelState {
-	INIT_LEVEL = "INIT_LEVEL",
-	LOOP = "LOOP",
-	END_LEVEL = "END_LEVEL",
-	COMPLETED = "COMPLETED",
+	InitLevel = "INIT_LEVEL",
+	Loop = "LOOP",
+	EndLevel = "END_LEVEL",
+	Completed = "COMPLETED",
 }
 
 export enum PlayerState {
-	SETUP_PLAYER = "SETUP_PLAYER",
-	EXIT_PLAYER = "EXIT_PLAYER",
+	SetupPlayer = "SETUP_PLAYER",
+	ExitPlayer = "EXIT_PLAYER",
 }
 
 export interface BranchObject {

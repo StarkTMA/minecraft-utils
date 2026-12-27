@@ -1,5 +1,5 @@
-import { BranchDatabase } from "./BranchDatabase";
-import { BranchObject, LevelState } from "./interfaces";
+import { BranchDatabase } from "./branch-database";
+import { BranchObject, LevelState } from "./types";
 import * as mc from "@minecraft/server";
 
 class Events {
@@ -143,12 +143,12 @@ export class Level {
 			this.branchIdentifier,
 		)!;
 
-		if (branch.levelState == LevelState.END_LEVEL) {
-			branch.levelState = LevelState.COMPLETED;
-		} else if (branch.levelState == LevelState.LOOP) {
-			branch.levelState = LevelState.END_LEVEL;
-		} else if (branch.levelState == LevelState.INIT_LEVEL) {
-			branch.levelState = LevelState.LOOP;
+		if (branch.levelState == LevelState.EndLevel) {
+			branch.levelState = LevelState.Completed;
+		} else if (branch.levelState == LevelState.Loop) {
+			branch.levelState = LevelState.EndLevel;
+		} else if (branch.levelState == LevelState.InitLevel) {
+			branch.levelState = LevelState.Loop;
 		}
 
 		branch.stateTick = 0;
@@ -161,11 +161,11 @@ export class Level {
 			this.branchIdentifier,
 		)!;
 
-		if (branch.levelState == LevelState.INIT_LEVEL) {
+		if (branch.levelState == LevelState.InitLevel) {
 			this.eventTrigger.triggerLevelLoad();
-		} else if (branch.levelState == LevelState.LOOP) {
+		} else if (branch.levelState == LevelState.Loop) {
 			this.eventTrigger.triggerLevelLoop();
-		} else if (branch.levelState == LevelState.END_LEVEL) {
+		} else if (branch.levelState == LevelState.EndLevel) {
 			this.eventTrigger.triggerLevelExit();
 		}
 		this.levelTick = branch.levelTick;

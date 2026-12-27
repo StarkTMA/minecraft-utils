@@ -1,10 +1,10 @@
 /**
- * @file AIGoal.ts
+ * @file ai-goal.ts
  * @description Abstract base class representing an AI behavior goal.
  */
 
 export abstract class AIGoal<T> {
-	static readonly Identifier: string = "custom:base_ai_goal";
+	static readonly IDENTIFIER: string = "custom:base_ai_goal";
 
 	public priority: number;
 	public maxDuration: number = -1;
@@ -59,6 +59,6 @@ export abstract class AIGoal<T> {
 	}
 
 	get identifier(): string {
-		return (this.constructor as typeof AIGoal).Identifier;
+		return (this.constructor as typeof AIGoal).IDENTIFIER;
 	}
 }

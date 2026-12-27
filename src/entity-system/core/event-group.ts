@@ -1,5 +1,5 @@
 /**
- * @file EventGroup.ts
+ * @file event-group.ts
  * @description Event pub/sub mechanism supporting typed event callbacks for wrapped entities and players.
  */
 

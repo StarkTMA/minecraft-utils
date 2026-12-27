@@ -1,2 +1,2 @@
-export { BlockCompanion } from "./BlockCompanion";
-export type { BlockCompanionOptions, CompanionRemovedListener } from "./BlockCompanion";
+export { BlockCompanion } from "./block-companion";
+export type { BlockCompanionOptions, CompanionRemovedListener } from "./block-companion";

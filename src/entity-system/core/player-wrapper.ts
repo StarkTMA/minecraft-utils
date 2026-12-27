@@ -1,5 +1,5 @@
 /**
- * @file PlayerWrapper.ts
+ * @file player-wrapper.ts
  * @description Specialized Player wrapper extending `EntityWrapper<Player>`.
  * Manages player inputs (jump & sneak state machines), movement/ground state tracking, camera clears, and event triggers.
  */
@@ -12,8 +12,8 @@ import {
 	ItemStack,
 	Vector3,
 } from "@minecraft/server";
-import { EntityWrapper, EntityEvents } from "./EntityWrapper";
-import type { EntityManager } from "./EntityManager";
+import { EntityWrapper, EntityEvents } from "./entity-wrapper";
+import type { EntityManager } from "./entity-manager";
 
 export enum PlayerEvents {
 	// Unified Entity Events

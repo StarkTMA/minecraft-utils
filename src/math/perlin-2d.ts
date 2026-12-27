@@ -12,14 +12,14 @@
 // - Standard bilinear interpolation with faded weights blends the 4 corner grads.
 
 export class Perlin2D {
-	private static _instances: Record<number, Perlin2D> = {};
+	private static instances: Record<number, Perlin2D> = {};
 	private perm: number[]; // 512-length perm table (0..255 duplicated) for fast, wraparound indexing
 
 	public static getInstance(seed?: number): Perlin2D {
-		if (!this._instances[seed ?? 1337]) {
-			this._instances[seed ?? 1337] = new Perlin2D(seed);
+		if (!this.instances[seed ?? 1337]) {
+			this.instances[seed ?? 1337] = new Perlin2D(seed);
 		}
-		return this._instances[seed ?? 1337];
+		return this.instances[seed ?? 1337];
 	}
 
 	constructor(seed = 1337) {

@@ -1,5 +1,5 @@
 /**
- * @file EntityWrapper.ts
+ * @file entity-wrapper.ts
  * @description Generic base wrapper class encapsulating native Bedrock `@minecraft/server` Entity instances.
  * Provides property helpers, component accessors, tag events, effect delegations, damage routing,
  * and attributes backed by EntityAttributeDatabase.
@@ -17,10 +17,10 @@ import {
 	EffectType,
 } from "@minecraft/server";
 import { getNamespace } from "../../namespace";
-import { EntityAttributeDatabase } from "./EntityAttributeDatabase";
-import type { EntityManager } from "./EntityManager";
-import { AIGoal } from "../ai/AIGoal";
-import { AIGoalSystem } from "../ai/AIGoalSystem";
+import { EntityAttributeDatabase } from "./entity-attribute-database";
+import type { EntityManager } from "./entity-manager";
+import { AIGoal } from "../ai/ai-goal";
+import { AIGoalSystem } from "../ai/ai-goal-system";
 
 export enum EntityEvents {
 	WorldLoad = "worldLoad",
@@ -47,7 +47,7 @@ export class EntityWrapper<E extends Entity = Entity> {
 	aiGoalSystem: AIGoalSystem<this>;
 	removeOnInvalid: boolean = true;
 
-	private attributeDB?: EntityAttributeDatabase;
+	private attributeDb?: EntityAttributeDatabase;
 
 	constructor(entity: E, manager?: EntityManager<any>) {
 		this.entity = entity;
@@ -56,10 +56,10 @@ export class EntityWrapper<E extends Entity = Entity> {
 	}
 
 	private get db(): EntityAttributeDatabase {
-		if (!this.attributeDB) {
-			this.attributeDB = new EntityAttributeDatabase(this.entity);
+		if (!this.attributeDb) {
+			this.attributeDb = new EntityAttributeDatabase(this.entity);
 		}
-		return this.attributeDB;
+		return this.attributeDb;
 	}
 
 	// -------------------------------------------------------------------------

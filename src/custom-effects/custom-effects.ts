@@ -8,13 +8,13 @@ import {
 } from "@minecraft/server";
 import { hexToRgba } from "../math";
 import { getNamespace } from "../namespace";
-import { EffectDatabase } from "./EffectDatabase";
+import { EffectDatabase } from "./effect-database";
 import {
 	Effect,
 	EffectConfig,
 	EffectMessage,
 	EffectObject,
-} from "./interfaces";
+} from "./types";
 
 const DEFAULT_EXCLUDED_TYPES = [
 	"minecraft:item",

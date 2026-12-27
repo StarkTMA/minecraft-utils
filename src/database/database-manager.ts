@@ -30,7 +30,7 @@ export class DatabaseManager {
 	 * @param databaseName The name of the database.
 	 * @returns True if the database exists, false otherwise.
 	 */
-	hasJSONDatabase(databaseName: string) {
+	hasJsonDatabase(databaseName: string) {
 		if (!this.isTargetValid()) return false;
 		try {
 			return this.target.getDynamicProperty(databaseName) !== undefined;
@@ -44,7 +44,7 @@ export class DatabaseManager {
 	 * @param databaseName The name of the database.
 	 * @param database The data to be stored in the database.
 	 */
-	addJSONDatabase(databaseName: string, database: object) {
+	addJsonDatabase(databaseName: string, database: object) {
 		if (!this.isTargetValid()) return;
 		try {
 			const jsonString = JSON.stringify(database);
@@ -105,7 +105,7 @@ export class DatabaseManager {
 	 * Removes a JSON database with the given name.
 	 * @param databaseName The name of the database.
 	 */
-	removeJSONDatabase(databaseName: string) {
+	removeJsonDatabase(databaseName: string) {
 		if (!this.isTargetValid()) return;
 		try {
 			const propString = this.target.getDynamicProperty(databaseName) as
@@ -137,7 +137,7 @@ export class DatabaseManager {
 	 * @returns The data stored in the database.
 	 * @throws An error if the database does not exist.
 	 */
-	getJSONDatabase(databaseName: string) {
+	getJsonDatabase(databaseName: string) {
 		if (!this.isTargetValid()) {
 			throw new Error("Target entity is invalid");
 		}

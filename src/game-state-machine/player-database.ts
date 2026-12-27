@@ -1,4 +1,4 @@
-import { PlayerObject } from "./interfaces";
+import { PlayerObject } from "./types";
 import { SimpleDatabase } from "../database";
 
 export class PlayerDatabase extends SimpleDatabase<PlayerObject> {

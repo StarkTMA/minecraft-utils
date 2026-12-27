@@ -1,12 +1,12 @@
 /**
- * @file SpatialTracker.ts
+ * @file spatial-tracker.ts
  * @description Grid-bucketed spatial index for `EntityWrapper` instances, attachable to any `EntityManager`.
  */
 
 import { Vector2, Vector3 } from "@minecraft/server";
 import { Trigonometry } from "../math";
-import { EntityWrapper, EntityEvents } from "./core/EntityWrapper";
-import type { EntityManager } from "./core/EntityManager";
+import { EntityWrapper, EntityEvents } from "./core/entity-wrapper";
+import type { EntityManager } from "./core/entity-manager";
 
 export interface SpatialDistanceEntry<T> {
 	entity: T;
@@ -150,7 +150,7 @@ export class SpatialTracker<T extends EntityWrapper> {
 		return false;
 	}
 
-	getEntitiesInFOV(
+	getEntitiesInFov(
 		rotation: Vector2 | number,
 		location: Vector3,
 		fov: number,
@@ -159,8 +159,8 @@ export class SpatialTracker<T extends EntityWrapper> {
 		const results: SpatialDistanceEntry<T>[] = [];
 		const minRange = range.min ?? 0;
 		const maxRange = range.max ?? 256;
-		const halfFOV = Trigonometry.radians(fov / 2);
-		const minDot = Math.cos(halfFOV);
+		const halfFov = Trigonometry.radians(fov / 2);
+		const minDot = Math.cos(halfFov);
 
 		const rotVec: Vector2 =
 			typeof rotation === "number" ? { x: 0, y: rotation } : rotation;

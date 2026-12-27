@@ -1,12 +1,12 @@
 import * as mc from "@minecraft/server";
-import { Level } from "./Level";
-import { Branch } from "./Branch";
+import { Level } from "./level";
+import { Branch } from "./branch";
 import { getNamespace } from "../namespace";
 import {
 	StateMachineEventRegister,
 	StateMachineEvents,
-} from "./StateMachineEvents";
-import { StateMachinePlayerManager } from "./StateMachinePlayerManager";
+} from "./state-machine-events";
+import { StateMachinePlayerManager } from "./state-machine-player-manager";
 
 class StateMachine {
 	private static instance: StateMachine;
@@ -222,23 +222,23 @@ class StateMachine {
 function registerStateMachineCommands(startup?: mc.StartupEvent) {
 	if (!startup) return;
 
-	const CMD = `${getNamespace()}:gamestate`;
-	const ACTION_ENUM = `${getNamespace()}:gamestate_action`;
+	const commandName = `${getNamespace()}:gamestate`;
+	const actionEnum = `${getNamespace()}:gamestate_action`;
 
 	// register enum values: 'reset' or 'jump_level'
-	startup.customCommandRegistry.registerEnum(ACTION_ENUM, [
+	startup.customCommandRegistry.registerEnum(actionEnum, [
 		"reset",
 		"jump_level",
 	]);
 
 	const cmd: mc.CustomCommand = {
-		name: CMD,
+		name: commandName,
 		description:
 			"Control the state machine: actions are 'reset' or 'jump_level <level>'",
 		permissionLevel: mc.CommandPermissionLevel.Any,
 		cheatsRequired: true,
 		mandatoryParameters: [
-			{ name: ACTION_ENUM, type: mc.CustomCommandParamType.Enum },
+			{ name: actionEnum, type: mc.CustomCommandParamType.Enum },
 		],
 		optionalParameters: [
 			{ name: "level", type: mc.CustomCommandParamType.String },

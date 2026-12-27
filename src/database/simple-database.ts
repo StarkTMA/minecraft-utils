@@ -1,7 +1,7 @@
 import { Entity, system } from "@minecraft/server";
 import { getNamespace } from "../namespace";
-import { DatabaseManager } from "./DatabaseManager";
-import { SimpleObject } from "./interfaces";
+import { DatabaseManager } from "./database-manager";
+import { SimpleObject } from "./types";
 
 /**
  * SimpleDatabase is a base class for databases that store custom objects with an id property.
@@ -23,14 +23,14 @@ import { SimpleObject } from "./interfaces";
  * 	}
  */
 export class SimpleDatabase<T extends SimpleObject> {
-	private mainDB: DatabaseManager;
-	private localDB: T[];
+	private mainDb: DatabaseManager;
+	private localDb: T[];
 	private targetEntity?: Entity;
 
 	private pendingChanges = 0;
 
-	protected SAVE_INTERVAL = 20 * 5;
-	protected SAVE_THRESHOLD = 20;
+	protected saveInterval = 20 * 5;
+	protected saveThreshold = 20;
 
 	protected databaseName: string;
 
@@ -46,31 +46,31 @@ export class SimpleDatabase<T extends SimpleObject> {
 		saveInterval?: number,
 	) {
 		this.databaseName = `${getNamespace()}:${databaseName}`;
-		this.mainDB = new DatabaseManager(target);
+		this.mainDb = new DatabaseManager(target);
 		if (target instanceof Entity) {
 			this.targetEntity = target;
 		}
 
 		if (saveThreshold !== undefined) {
-			this.SAVE_THRESHOLD = saveThreshold;
+			this.saveThreshold = saveThreshold;
 		}
 		if (saveInterval !== undefined) {
-			this.SAVE_INTERVAL = saveInterval;
+			this.saveInterval = saveInterval;
 		}
 
-		if (this.mainDB.hasJSONDatabase(this.databaseName)) {
-			this.localDB = this.getMainDB();
+		if (this.mainDb.hasJsonDatabase(this.databaseName)) {
+			this.localDb = this.getMainDb();
 		} else {
-			this.localDB = [];
+			this.localDb = [];
 			this.save();
 		}
 
 		system.runInterval(() => {
 			if (this.targetEntity && !this.targetEntity.isValid) return;
-			if (this.pendingChanges >= this.SAVE_THRESHOLD) {
+			if (this.pendingChanges >= this.saveThreshold) {
 				this.save();
 			}
-		}, this.SAVE_INTERVAL);
+		}, this.saveInterval);
 
 		system.beforeEvents.shutdown.subscribe(() => {
 			if (this.targetEntity && !this.targetEntity.isValid) return;
@@ -85,7 +85,7 @@ export class SimpleDatabase<T extends SimpleObject> {
 		this.pendingChanges = 0;
 		if (this.targetEntity && !this.targetEntity.isValid) return;
 		try {
-			this.mainDB.addJSONDatabase(this.databaseName, this.localDB);
+			this.mainDb.addJsonDatabase(this.databaseName, this.localDb);
 		} catch {}
 	}
 
@@ -94,8 +94,8 @@ export class SimpleDatabase<T extends SimpleObject> {
 	 * @private
 	 * @returns The main database.
 	 */
-	private getMainDB() {
-		return this.mainDB.getJSONDatabase(this.databaseName);
+	private getMainDb() {
+		return this.mainDb.getJsonDatabase(this.databaseName);
 	}
 
 	forceSave() {
@@ -107,7 +107,7 @@ export class SimpleDatabase<T extends SimpleObject> {
 	 * @param object The object to be added.
 	 */
 	addObject(object: T): void {
-		this.localDB.push(object);
+		this.localDb.push(object);
 		this.pendingChanges++;
 	}
 
@@ -117,11 +117,11 @@ export class SimpleDatabase<T extends SimpleObject> {
 	 * @param object The object to be updated.
 	 */
 	updateObject(object: T): void {
-		// Directly manipulate localDB to avoid routing through overridable addObject/removeObject,
+		// Directly manipulate localDb to avoid routing through overridable addObject/removeObject,
 		// which would cause subclasses (e.g. ForceSaveDatabase) to emit multiple saves including
 		// one intermediate save where the object is removed but not yet re-added.
-		this.localDB = this.localDB.filter((o) => o.id !== object.id);
-		this.localDB.push(object);
+		this.localDb = this.localDb.filter((o) => o.id !== object.id);
+		this.localDb.push(object);
 		this.pendingChanges++;
 	}
 
@@ -131,7 +131,7 @@ export class SimpleDatabase<T extends SimpleObject> {
 	 * @returns True if the object exists, false otherwise.
 	 */
 	hasObject(id: string): boolean {
-		return this.localDB.find((object) => object.id === id) !== undefined;
+		return this.localDb.find((object) => object.id === id) !== undefined;
 	}
 
 	/**
@@ -140,7 +140,7 @@ export class SimpleDatabase<T extends SimpleObject> {
 	 * @returns The object if it exists, undefined otherwise.
 	 */
 	getObject(id: string): T | undefined {
-		return this.localDB.find((object) => object.id === id);
+		return this.localDb.find((object) => object.id === id);
 	}
 
 	/**
@@ -148,7 +148,7 @@ export class SimpleDatabase<T extends SimpleObject> {
 	 * @param id The id of the object.
 	 */
 	removeObject(id: string): void {
-		this.localDB = this.localDB.filter((object) => object.id !== id);
+		this.localDb = this.localDb.filter((object) => object.id !== id);
 		this.pendingChanges++;
 	}
 
@@ -157,14 +157,14 @@ export class SimpleDatabase<T extends SimpleObject> {
 	 * @returns An array of all objects in the local database.
 	 */
 	getAllObjects(): T[] {
-		return this.localDB;
+		return this.localDb;
 	}
 
 	/**
 	 * Removes all objects from the local database and updates the main database.
 	 */
 	eraseAllObjects(): void {
-		this.localDB = [];
+		this.localDb = [];
 		this.pendingChanges++;
 	}
 
@@ -173,6 +173,6 @@ export class SimpleDatabase<T extends SimpleObject> {
 	 * @param callback The function to be called for each object.
 	 */
 	forEach(callback: (object: SimpleObject, index: number) => void): void {
-		this.localDB.forEach((object, index) => callback(object, index));
+		this.localDb.forEach((object, index) => callback(object, index));
 	}
 }

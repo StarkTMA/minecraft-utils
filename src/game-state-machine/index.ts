@@ -1,1 +1,1 @@
-export { mainBranch, mainLevel0, stateMachine } from "./StateMachine";
+export { mainBranch, mainLevel0, stateMachine } from "./state-machine";

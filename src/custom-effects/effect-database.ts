@@ -1,6 +1,6 @@
 import { Entity } from "@minecraft/server";
 import { SimpleDatabase } from "../database";
-import { EffectObject } from "./interfaces";
+import { EffectObject } from "./types";
 
 export class EffectDatabase extends SimpleDatabase<EffectObject> {
 	constructor(entity: Entity) {
