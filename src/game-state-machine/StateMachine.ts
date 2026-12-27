@@ -2,7 +2,10 @@ import * as mc from "@minecraft/server";
 import { Level } from "./Level";
 import { Branch } from "./Branch";
 import { getNamespace } from "../namespace";
-import { StateMachineEventRegister, StateMachineEvents } from "./StateMachineEvents";
+import {
+	StateMachineEventRegister,
+	StateMachineEvents,
+} from "./StateMachineEvents";
 import { StateMachinePlayerManager } from "./StateMachinePlayerManager";
 
 class StateMachine {
@@ -13,12 +16,11 @@ class StateMachine {
 		this.eventTrigger,
 	);
 
-	private playersManager: StateMachinePlayerManager = new StateMachinePlayerManager(
-		() => ({
+	private playersManager: StateMachinePlayerManager =
+		new StateMachinePlayerManager(() => ({
 			branch: mainBranch,
 			level: mainLevel0,
-		}),
-	);
+		}));
 
 	private branches: Map<string, Branch> = new Map();
 	private activeBranches: Set<Branch> = new Set();
@@ -48,7 +50,10 @@ class StateMachine {
 				state: branch.levelState,
 				isActive: this.activeBranches.has(branch),
 			});
-			longestBranchName = Math.max(longestBranchName, branch.identifier.length);
+			longestBranchName = Math.max(
+				longestBranchName,
+				branch.identifier.length,
+			);
 			longestLevelName = Math.max(
 				longestLevelName,
 				level?.identifier.length ?? 0,
@@ -155,10 +160,13 @@ class StateMachine {
 
 		mc.world.afterEvents.entityDie.subscribe(
 			(event) => {
-				this.playersManager.onPlayerDeath(event.deadEntity as mc.Player, {
-					branches: this.branches,
-					activeBranches: this.activeBranches,
-				});
+				this.playersManager.onPlayerDeath(
+					event.deadEntity as mc.Player,
+					{
+						branches: this.branches,
+						activeBranches: this.activeBranches,
+					},
+				);
 			},
 			{ entityTypes: ["minecraft:player"] },
 		);
@@ -218,7 +226,10 @@ function registerStateMachineCommands(startup?: mc.StartupEvent) {
 	const ACTION_ENUM = `${getNamespace()}:gamestate_action`;
 
 	// register enum values: 'reset' or 'jump_level'
-	startup.customCommandRegistry.registerEnum(ACTION_ENUM, ["reset", "jump_level"]);
+	startup.customCommandRegistry.registerEnum(ACTION_ENUM, [
+		"reset",
+		"jump_level",
+	]);
 
 	const cmd: mc.CustomCommand = {
 		name: CMD,
@@ -229,7 +240,9 @@ function registerStateMachineCommands(startup?: mc.StartupEvent) {
 		mandatoryParameters: [
 			{ name: ACTION_ENUM, type: mc.CustomCommandParamType.Enum },
 		],
-		optionalParameters: [{ name: "level", type: mc.CustomCommandParamType.String }],
+		optionalParameters: [
+			{ name: "level", type: mc.CustomCommandParamType.String },
+		],
 	};
 
 	startup.customCommandRegistry.registerCommand(

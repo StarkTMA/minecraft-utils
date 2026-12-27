@@ -9,7 +9,12 @@ import {
 import { hexToRgba } from "../math";
 import { getNamespace } from "../namespace";
 import { EffectDatabase } from "./EffectDatabase";
-import { Effect, EffectConfig, EffectMessage, EffectObject } from "./interfaces";
+import {
+	Effect,
+	EffectConfig,
+	EffectMessage,
+	EffectObject,
+} from "./interfaces";
 
 const DEFAULT_EXCLUDED_TYPES = [
 	"minecraft:item",
@@ -46,13 +51,27 @@ export class CustomEffects {
 		};
 	}
 
-	addEffect(entity: Entity, id: string, amplifier: number, duration: number): void {
+	addEffect(
+		entity: Entity,
+		id: string,
+		amplifier: number,
+		duration: number,
+	): void {
 		const config = this.configs.get(id);
 		if (!config) {
-			this.send("add", { entity: entity.id, effect: id, amplifier, duration });
+			this.send("add", {
+				entity: entity.id,
+				effect: id,
+				amplifier,
+				duration,
+			});
 			return;
 		}
-		if ((config.excludedTypes ?? DEFAULT_EXCLUDED_TYPES).includes(entity.typeId))
+		if (
+			(config.excludedTypes ?? DEFAULT_EXCLUDED_TYPES).includes(
+				entity.typeId,
+			)
+		)
 			return;
 		config.onAdd?.(entity, amplifier, duration);
 
@@ -93,12 +112,18 @@ export class CustomEffects {
 		db.eraseAllObjects();
 		db.forceSave();
 		this.untrack(entity.id);
-		for (const effect of effects) this.end(entity, this.configs.get(effect.id));
+		for (const effect of effects)
+			this.end(entity, this.configs.get(effect.id));
 	}
 
 	extendEffects(entity: Entity, ticks: number, except: string[] = []): void {
 		this.extendLocal(entity, ticks, except);
-		this.send("extend", { entity: entity.id, origin: this.origin, ticks, except });
+		this.send("extend", {
+			entity: entity.id,
+			origin: this.origin,
+			ticks,
+			except,
+		});
 	}
 
 	hasEffect(entity: Entity, id: string): boolean {
@@ -117,8 +142,12 @@ export class CustomEffects {
 			},
 		);
 
-		world.afterEvents.entitySpawn.subscribe(({ entity }) => this.track(entity));
-		world.afterEvents.entityLoad.subscribe(({ entity }) => this.track(entity));
+		world.afterEvents.entitySpawn.subscribe(({ entity }) =>
+			this.track(entity),
+		);
+		world.afterEvents.entityLoad.subscribe(({ entity }) =>
+			this.track(entity),
+		);
 		world.afterEvents.playerJoin.subscribe(({ playerId }) =>
 			this.track(world.getEntity(playerId)),
 		);
@@ -183,7 +212,10 @@ export class CustomEffects {
 	}
 
 	private track(entity: Entity | undefined): void {
-		if (!entity?.isValid || entity.hasComponent(EntityItemComponent.componentId))
+		if (
+			!entity?.isValid ||
+			entity.hasComponent(EntityItemComponent.componentId)
+		)
 			return;
 		if (this.database(entity).getAllObjects().length > 0)
 			this.tracked.set(entity.id, entity);
@@ -237,8 +269,14 @@ export class CustomEffects {
 		}
 	}
 
-	private send(action: "add" | "remove" | "extend", message: EffectMessage): void {
-		system.sendScriptEvent(`${eventNamespace()}:${action}`, JSON.stringify(message));
+	private send(
+		action: "add" | "remove" | "extend",
+		message: EffectMessage,
+	): void {
+		system.sendScriptEvent(
+			`${eventNamespace()}:${action}`,
+			JSON.stringify(message),
+		);
 	}
 
 	private receive(eventId: string, raw: string): void {
@@ -254,7 +292,11 @@ export class CustomEffects {
 		const ns = eventNamespace();
 		if (eventId === `${ns}:extend`) {
 			if (message.origin !== this.origin) {
-				this.extendLocal(entity, message.ticks ?? 0, message.except ?? []);
+				this.extendLocal(
+					entity,
+					message.ticks ?? 0,
+					message.except ?? [],
+				);
 			}
 			return;
 		}
@@ -296,7 +338,8 @@ export class CustomEffects {
 					.split("_")
 					.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
 					.join(" ");
-				const amplifier = NUMERALS[effect.amplifier] ?? effect.amplifier + 1;
+				const amplifier =
+					NUMERALS[effect.amplifier] ?? effect.amplifier + 1;
 				return `§6${name}§r §7${amplifier}§r §8(${time}§8)§r`;
 			});
 			player.onScreenDisplay.setActionBar(

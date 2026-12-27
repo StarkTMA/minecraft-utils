@@ -71,7 +71,9 @@ export class Branch extends BranchManager {
 		if (level) {
 			return level;
 		} else {
-			console.warn(`Level not found, Error at Branch.getLevel(), ${levelName}`);
+			console.warn(
+				`Level not found, Error at Branch.getLevel(), ${levelName}`,
+			);
 		}
 	}
 
@@ -136,11 +138,14 @@ export class Branch extends BranchManager {
 			// Progresses to the next level if it exists, the actual level states are handled in the level class
 			if (this.levelState == LevelState.COMPLETED) {
 				const levelIDs = Array.from(this.levels.keys());
-				const nextLevelID = levelIDs[levelIDs.indexOf(level.identifier) + 1];
+				const nextLevelID =
+					levelIDs[levelIDs.indexOf(level.identifier) + 1];
 				const nextLevel = this.levels.get(nextLevelID);
 
 				this.activeLevel = nextLevelID ? nextLevelID : undefined;
-				this.levelState = nextLevel ? LevelState.INIT_LEVEL : LevelState.COMPLETED;
+				this.levelState = nextLevel
+					? LevelState.INIT_LEVEL
+					: LevelState.COMPLETED;
 				this.levelTick = 0;
 				this.stateTick = 0;
 			}

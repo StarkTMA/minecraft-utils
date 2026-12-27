@@ -25,9 +25,13 @@
 			"import": "./dist/math/index.js",
 			"types": "./dist/math/index.d.ts"
 		},
-		"./minecraft": {
-			"import": "./dist/minecraft/index.js",
-			"types": "./dist/minecraft/index.d.ts"
+		"./helpers": {
+			"import": "./dist/helpers/index.js",
+			"types": "./dist/helpers/index.d.ts"
+		},
+		"./blocks": {
+			"import": "./dist/blocks/index.js",
+			"types": "./dist/blocks/index.d.ts"
 		},
 		"./custom-effects": {
 			"import": "./dist/custom-effects/index.js",

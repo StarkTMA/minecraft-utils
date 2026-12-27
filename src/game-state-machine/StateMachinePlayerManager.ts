@@ -44,8 +44,14 @@ export class StateMachinePlayerManager {
 				level: playerObject.playerLevel,
 				state: playerObject.playerState,
 			});
-			longestPlayerName = Math.max(longestPlayerName, player.nameTag.length);
-			longestBranchName = Math.max(longestBranchName, playerObject.branch.length);
+			longestPlayerName = Math.max(
+				longestPlayerName,
+				player.nameTag.length,
+			);
+			longestBranchName = Math.max(
+				longestBranchName,
+				playerObject.branch.length,
+			);
 			longestLevelName = Math.max(
 				longestLevelName,
 				playerObject.playerLevel.length,
@@ -62,7 +68,8 @@ export class StateMachinePlayerManager {
 	}
 
 	private registerNewPlayer(player: mc.Player) {
-		const { branch: mainBranch, level: mainLevel0 } = this.getMainDefaults();
+		const { branch: mainBranch, level: mainLevel0 } =
+			this.getMainDefaults();
 		if (!mainBranch || !mainLevel0) return;
 		if (!this.playerDatabase.hasObject(player.id)) {
 			this.playerDatabase.addObject({
@@ -88,7 +95,10 @@ export class StateMachinePlayerManager {
 			playerObject.playerState = PlayerState.EXIT_PLAYER;
 		} else if (playerObject.playerLevel !== currentLevel.identifier) {
 			const oldLevel = branch.getLevel(playerObject.playerLevel);
-			if (oldLevel && playerObject.playerState === PlayerState.EXIT_PLAYER) {
+			if (
+				oldLevel &&
+				playerObject.playerState === PlayerState.EXIT_PLAYER
+			) {
 				oldLevel.eventTrigger.triggerPlayerLeaveLevel(player);
 			}
 
@@ -119,7 +129,10 @@ export class StateMachinePlayerManager {
 	 */
 	public onPlayerJoinServer(
 		player: mc.Player,
-		branches: { branches: Map<string, Branch>; activeBranches: Set<Branch> },
+		branches: {
+			branches: Map<string, Branch>;
+			activeBranches: Set<Branch>;
+		},
 	) {
 		this.registerNewPlayer(player);
 
@@ -128,7 +141,8 @@ export class StateMachinePlayerManager {
 		const playerObject = this.playerDatabase.getObject(player.id);
 		if (!playerObject) return;
 
-		const { branch: mainBranch, level: mainLevel0 } = this.getMainDefaults();
+		const { branch: mainBranch, level: mainLevel0 } =
+			this.getMainDefaults();
 
 		let branch = branches.branches.get(playerObject.branch);
 		if (!branch) {
@@ -162,7 +176,10 @@ export class StateMachinePlayerManager {
 	 */
 	public onPlayerRespawn(
 		player: mc.Player,
-		branches: { branches: Map<string, Branch>; activeBranches: Set<Branch> },
+		branches: {
+			branches: Map<string, Branch>;
+			activeBranches: Set<Branch>;
+		},
 	) {
 		const playerObject = this.playerDatabase.getObject(player.id);
 		if (!playerObject) return;
@@ -181,7 +198,10 @@ export class StateMachinePlayerManager {
 	 */
 	public onPlayerLeaveServer(
 		player: mc.Player,
-		branches: { branches: Map<string, Branch>; activeBranches: Set<Branch> },
+		branches: {
+			branches: Map<string, Branch>;
+			activeBranches: Set<Branch>;
+		},
 	) {
 		this.players.delete(player.id);
 
@@ -203,7 +223,10 @@ export class StateMachinePlayerManager {
 	 */
 	public onPlayerDeath(
 		player: mc.Player,
-		branches: { branches: Map<string, Branch>; activeBranches: Set<Branch> },
+		branches: {
+			branches: Map<string, Branch>;
+			activeBranches: Set<Branch>;
+		},
 	) {
 		const playerObject = this.playerDatabase.getObject(player.id);
 		if (!playerObject) return;

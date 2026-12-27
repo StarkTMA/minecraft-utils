@@ -1,5 +1,5 @@
 import { Vector2, Vector3 } from "@minecraft/server";
-import { Trigonometry } from "../../math";
+import { Trigonometry } from "../math";
 
 /**
  * Snaps an angle to the nearest grid size.

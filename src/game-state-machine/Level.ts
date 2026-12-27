@@ -122,7 +122,11 @@ export class Level {
 	public eventTrigger: Events;
 	public events: EventsRegistry;
 
-	constructor(identifier: string, branchIdentifier: string, levelIndex: number) {
+	constructor(
+		identifier: string,
+		branchIdentifier: string,
+		levelIndex: number,
+	) {
 		this.identifier = `${branchIdentifier}_${identifier}`;
 		this.branchIdentifier = branchIdentifier;
 		this.branchDatabase = BranchDatabase.getInstance();
@@ -135,7 +139,9 @@ export class Level {
 	}
 
 	nextState() {
-		let branch: BranchObject = this.branchDatabase.getObject(this.branchIdentifier)!;
+		let branch: BranchObject = this.branchDatabase.getObject(
+			this.branchIdentifier,
+		)!;
 
 		if (branch.levelState == LevelState.END_LEVEL) {
 			branch.levelState = LevelState.COMPLETED;
@@ -151,7 +157,9 @@ export class Level {
 	}
 
 	tick() {
-		let branch: BranchObject = this.branchDatabase.getObject(this.branchIdentifier)!;
+		let branch: BranchObject = this.branchDatabase.getObject(
+			this.branchIdentifier,
+		)!;
 
 		if (branch.levelState == LevelState.INIT_LEVEL) {
 			this.eventTrigger.triggerLevelLoad();

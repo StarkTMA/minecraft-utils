@@ -7,7 +7,8 @@ TypeScript utilities for the Minecraft Bedrock Script API. Each module is its ow
 | `@starktma/minecraft-utils` | `setNamespace`, `getNamespace` |
 | `@starktma/minecraft-utils/math` | `Vector`, `Trigonometry`, `clamp`, `inRange`, `hexToRgba`, `Perlin2D` |
 | `@starktma/minecraft-utils/spatial` | `GraphSearch`, `BFSScanner`, `VolumeScanResult`, `AStarPathfinder`, `getBlocksInASphere`, `getBlocksInRadius` |
-| `@starktma/minecraft-utils/minecraft` | `BlockCompanion`, `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar` |
+| `@starktma/minecraft-utils/blocks` | `BlockCompanion` |
+| `@starktma/minecraft-utils/helpers` | `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar` |
 | `@starktma/minecraft-utils/custom-effects` | `CustomEffects`, `customEffects` |
 | `@starktma/minecraft-utils/database` | `SimpleDatabase`, `SimpleObject` |
 | `@starktma/minecraft-utils/entity-system` | `EntityWrapper`, `PlayerWrapper`, `EntityManager`, `PlayerManager`, `AIGoal`, `AIGoalSystem`, `EventGroup`, `SpatialTracker`, `EntityAttributeDatabase` |
@@ -20,7 +21,8 @@ src/
   namespace.ts            namespace configuration
   math/                   Vector, Trigonometry, numbers, color, Perlin2D
   spatial/                GraphSearch, BFSScanner, VolumeScanResult, AStarPathfinder, blockQueries
-  minecraft/              BlockCompanion, StructuresManager, helpers/ (display, entityRelative, grid, inventory)
+  blocks/                 BlockCompanion
+  helpers/                StructuresManager, display, entityRelative, grid, inventory
   custom-effects/         CustomEffects, EffectDatabase, interfaces
   database/               DatabaseManager, SimpleDatabase, interfaces
   entity-system/          core/ (wrappers, managers, EventGroup, EntityAttributeDatabase), ai/ (AIGoal, AIGoalSystem), SpatialTracker
