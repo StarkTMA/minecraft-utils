@@ -3,8 +3,6 @@ name: Publish @starktma/minecraft-utils
 on:
   push:
     branches: [main]
-    paths:
-      - "packages/minecraft-utils/**"
 
 permissions:
   id-token: write
@@ -29,15 +27,14 @@ jobs:
         run: npm install -g npm@latest
 
       - name: Install
-        run: npm install --workspace=packages/minecraft-utils
+        run: npm install
 
       - name: Build
-        run: npm run build --workspace=@starktma/minecraft-utils
+        run: npm run build
 
       - name: Publish package
         run: |
           set -euo pipefail
-          cd packages/minecraft-utils
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
           if npm view "$name@$version" version >/dev/null 2>&1; then
