@@ -34,3 +34,13 @@ export function setNamespace(namespace: string): void {
 export function getNamespace(): string {
 	return currentNamespace;
 }
+
+/**
+ * Prefixes an identifier with the configured namespace if it does not already include one.
+ *
+ * @param id - The identifier to namespace (e.g. `"stone"` or `"minecraft:stone"`)
+ * @returns The namespaced identifier
+ */
+export function namespaced(id: string): string {
+	return id.includes(":") ? id : `${currentNamespace}:${id}`;
+}

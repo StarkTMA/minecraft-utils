@@ -4,12 +4,12 @@ TypeScript utilities for the Minecraft Bedrock Script API. Each module is its ow
 
 | Import path | Contents |
 | --- | --- |
-| `@starktma/minecraft-utils` | `setNamespace`, `getNamespace` |
+| `@starktma/minecraft-utils` | `setNamespace`, `getNamespace`, `namespaced` |
 | `@starktma/minecraft-utils/math` | `Vector`, `Trigonometry`, `clamp`, `inRange`, `hexToRgba`, `Perlin2D` |
 | `@starktma/minecraft-utils/spatial` | `GraphSearch`, `BFSScanner`, `VolumeScanResult`, `AStarPathfinder`, `getBlocksInASphere`, `getBlocksInRadius` |
 | `@starktma/minecraft-utils/blocks` | `BlockCompanion` |
-| `@starktma/minecraft-utils/helpers` | `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar` |
-| `@starktma/minecraft-utils/custom-effects` | `CustomEffects`, `customEffects` |
+| `@starktma/minecraft-utils/helpers` | `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar`, `exchangeHeldItem`, `TickLock` |
+| `@starktma/minecraft-utils/custom-effects` | `CustomEffects`, `customEffects`, `DEFAULT_EXCLUDED_TYPES` |
 | `@starktma/minecraft-utils/database` | `SimpleDatabase`, `SimpleObject` |
 | `@starktma/minecraft-utils/entity-system` | `EntityWrapper`, `PlayerWrapper`, `EntityManager`, `PlayerManager`, `AIGoal`, `AIGoalSystem`, `EventGroup`, `SpatialTracker`, `EntityAttributeDatabase` |
 | `@starktma/minecraft-utils/game-state-machine` | `stateMachine`, `mainBranch`, `mainLevel0` |
@@ -30,11 +30,11 @@ Generic and voxel-oriented spatial algorithms. `GraphSearch` supports breadth-fi
 
 ### `@starktma/minecraft-utils/blocks`
 
-Lifecycle management for custom blocks paired with backing entities. `BlockCompanion` maintains a minimal, self-healing 1-to-1 link between a custom block and a companion entity using `BlockDynamicPropertiesComponent` (requires `@minecraft/server` 2.12+). It registers placement and break handlers, registers `onRandomTick` by default (and opt-in `onTick` via `ensureOnTick` for blocks declaring `minecraft:tick`) so blocks always keep a valid companion entity, validates companions on spawn, load (with brief retries while chunks finish loading), and world load—removing orphans or duplicates and repairing stale links—respawns killed companions on the next tick, and exposes `getEntity`, `getBlock`, and `ensure`.
+Lifecycle management for custom blocks paired with backing entities (requires `@minecraft/server` 2.12+). `BlockCompanion` maintains a self-healing 1-to-1 link between a custom block and a companion entity with optional cardinal-direction yaw alignment and an `onReady` callback. Pass any native `BlockCustomComponent` hooks to `register(startup, component?)` to handle interactions, ticks, redstone, stepping, and more on the same component.
 
 ### `@starktma/minecraft-utils/helpers`
 
-Small, mostly stateless Bedrock utility helpers. Includes `StructuresManager` for structure rotation enum mapping and center-offset rotation math, `saveInventory` / `restoreInventory` for persisting entity equipment and inventory through temporary chest structures, `getPositionRelative` / `getRelativeMovementDirection` for entity-facing coordinate math, `snapYawToGrid` / `snapLocationToGrid`, and `displayActionbar`.
+Small, mostly stateless Bedrock utility helpers. Includes `StructuresManager` for structure rotation enum mapping and center-offset rotation math, `saveInventory` / `restoreInventory` for persisting entity equipment and inventory through temporary chest structures, `exchangeHeldItem` for workstation item exchanges, `TickLock` for leak-free expiring cooldown maps, `getPositionRelative` / `getRelativeMovementDirection` for entity-facing coordinate math, `snapYawToGrid` / `snapLocationToGrid`, and `displayActionbar`.
 
 ### `@starktma/minecraft-utils/custom-effects`
 
@@ -42,7 +42,7 @@ Runtime system for defining and managing custom status effects on entities. `Cus
 
 ### `@starktma/minecraft-utils/database`
 
-Persistent JSON storage backed by world or entity dynamic properties. `SimpleDatabase<T>` stores records with an `id` (`SimpleObject`), caches them in memory, provides CRUD operations, and flushes changes in batches on a configurable interval/threshold as well as on shutdown. `DatabaseManager` handles serialization and transparently splits payloads that exceed Minecraft's 32,767-character dynamic property limit. Because the constructor reads the world, instantiate subclasses after the world has loaded.
+Persistent JSON storage backed by world or entity dynamic properties. `SimpleDatabase<T>` stores records with an `id` (`SimpleObject`), caches them in memory, provides CRUD operations, initializes lazily without writing empty data, and batches writes via `saveThreshold` / `saveInterval` using a one-shot timeout and an auto-unsubscribed shutdown listener. `DatabaseManager` handles serialization and transparently splits payloads that exceed Minecraft's 32,767-character dynamic property limit. Because the constructor reads the world, instantiate subclasses after the world has loaded.
 
 ### `@starktma/minecraft-utils/entity-system`
 

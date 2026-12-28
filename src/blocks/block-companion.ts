@@ -5,41 +5,36 @@ import {
 	Dimension,
 	DimensionTypes,
 	Entity,
-	EntityDieAfterEvent,
-	EntityLoadAfterEvent,
-	EntitySpawnAfterEvent,
 	StartupEvent,
 	system,
 	Vector3,
 	world,
 } from "@minecraft/server";
-import { getNamespace } from "../namespace";
+import { Vector } from "../math";
+import { namespaced } from "../namespace";
+
+const CARDINAL_YAW: Readonly<Record<string, number>> = {
+	south: 0,
+	west: 90,
+	north: 180,
+	east: -90,
+};
 
 export interface BlockCompanionOptions {
 	blockId: string;
 	entityId: string;
 	componentId: string;
-	/**
-	 * Registers `onRandomTick` on the custom block component so blocks self-heal missing
-	 * companion entities without requiring extra block JSON components.
-	 * Defaults to `true`.
-	 */
+	/** Self-heals missing companions on random ticks. Defaults to `true`. */
 	ensureOnRandomTick?: boolean;
-	/**
-	 * Registers `onTick` on the custom block component to ensure the block has a valid
-	 * companion entity on scheduled ticks (useful for deterministic intervals or maps with
-	 * `randomTickSpeed = 0`).
-	 * Enabling this without declaring `"minecraft:tick"` in the block JSON causes a Bedrock content error.
-	 * Defaults to `false`.
-	 */
-	ensureOnTick?: boolean;
+	/** Aligns companion yaw to `minecraft:cardinal_direction` (`south: 0, west: 90, north: 180, east: -90`). */
+	alignToCardinalDirection?: boolean;
+	/** Called when a companion is placed, validated on load, or respawned after death. */
+	onReady?: (block: Block, entity: Entity) => void;
 }
 
 /**
  * Keeps a self-healing 1-to-1 link between a custom block and a companion entity.
- * Breaking the block removes the entity; companions validate their owning block on spawn, load
- * (with brief retries while chunks finish loading), and world load; blocks self-heal missing
- * companions on random ticks (and optionally on scheduled ticks), and killed entities respawn.
+ * Pass any native `BlockCustomComponent` hooks to `register(startup, component)`.
  */
 export class BlockCompanion {
 	private static readonly VALIDATION_RETRY_DELAY_TICKS = 5;
@@ -50,63 +45,83 @@ export class BlockCompanion {
 	readonly componentId: string;
 
 	private readonly ensureOnRandomTick: boolean;
-	private readonly ensureOnTick: boolean;
-	private ownerKey = "";
-	private entityIdKey = "";
+	private readonly alignToCardinalDirection: boolean;
+	private readonly onReady?: (block: Block, entity: Entity) => void;
 
 	constructor(options: BlockCompanionOptions) {
 		this.blockId = options.blockId;
 		this.entityId = options.entityId;
 		this.componentId = options.componentId;
 		this.ensureOnRandomTick = options.ensureOnRandomTick ?? true;
-		this.ensureOnTick = options.ensureOnTick ?? false;
+		this.alignToCardinalDirection = options.alignToCardinalDirection ?? false;
+		this.onReady = options.onReady;
 	}
 
-	register(startupEvent: StartupEvent): void {
-		const namespace = getNamespace();
-		this.ownerKey = `${namespace}:ownerBlockLocation`;
-		this.entityIdKey = `${namespace}:companionEntityId`;
+	private get ownerKey(): string {
+		return namespaced("ownerBlockLocation");
+	}
 
-		const blockComponent: BlockCustomComponent = {
-			onPlace: (event): void => {
-				this.ensure(event.block);
+	private get entityIdKey(): string {
+		return namespaced("companionEntityId");
+	}
+
+	register(
+		startupEvent: StartupEvent,
+		component: BlockCustomComponent = {},
+	): void {
+		const merged: BlockCustomComponent = {
+			...component,
+			onPlace: (event, params): void => {
+				const entity = this.ensure(event.block);
+				if (entity) this.notifyReady(event.block, entity);
+				component.onPlace?.(event, params);
 			},
-			onBreak: (event): void => {
+			onBreak: (event, params): void => {
 				this.removeAt(event.dimension, event.block.location);
+				component.onBreak?.(event, params);
 			},
 		};
-		if (this.ensureOnRandomTick) {
-			blockComponent.onRandomTick = (event): void => {
+
+		if (this.ensureOnRandomTick || component.onRandomTick) {
+			merged.onRandomTick = (event, params): void => {
 				this.ensure(event.block);
+				component.onRandomTick?.(event, params);
 			};
 		}
-		if (this.ensureOnTick) {
-			blockComponent.onTick = (event): void => {
-				this.ensure(event.block);
-			};
-		}
-		startupEvent.blockComponentRegistry.registerCustomComponent(this.componentId, blockComponent);
+
+		startupEvent.blockComponentRegistry.registerCustomComponent(
+			this.componentId,
+			merged,
+		);
 
 		world.afterEvents.worldLoad.subscribe((): void => {
-			const onSpawnOrLoad = this.onEntitySpawnOrLoad.bind(this);
+			const onSpawnOrLoad = ({ entity }: { entity: Entity }): void => {
+				if (entity.isValid && entity.typeId === this.entityId) {
+					this.scheduleValidation(entity);
+				}
+			};
 			world.afterEvents.entitySpawn.subscribe(onSpawnOrLoad);
 			world.afterEvents.entityLoad.subscribe(onSpawnOrLoad);
-			world.afterEvents.entityDie.subscribe(this.onEntityDie.bind(this), {
-				entityTypes: [this.entityId],
-			});
-			this.validateLoadedEntities();
+			world.afterEvents.entityDie.subscribe(
+				({ deadEntity }) => this.onEntityDie(deadEntity),
+				{ entityTypes: [this.entityId] },
+			);
+			for (const dimType of DimensionTypes.getAll()) {
+				for (const entity of world
+					.getDimension(dimType.typeId)
+					.getEntities({ type: this.entityId })) {
+					this.scheduleValidation(entity);
+				}
+			}
 		});
 	}
 
 	getEntity(block: Block): Entity | undefined {
-		if (!block.isValid || block.typeId !== this.blockId) {
-			return undefined;
-		}
-		const dynamicProperties = block.getComponent(BlockDynamicPropertiesComponent.componentId);
-		const entityId = dynamicProperties?.get(this.getEntityIdKey()) as string | undefined;
-		if (!entityId) {
-			return undefined;
-		}
+		if (!block.isValid || block.typeId !== this.blockId) return undefined;
+		const entityId = block
+			.getComponent(BlockDynamicPropertiesComponent.componentId)
+			?.get(this.entityIdKey) as string | undefined;
+		if (!entityId) return undefined;
 		const entity = world.getEntity(entityId);
 		if (
 			!entity?.isValid ||
@@ -115,188 +130,141 @@ export class BlockCompanion {
 		) {
 			return undefined;
 		}
-		const owner = entity.getDynamicProperty(this.getOwnerKey()) as Vector3 | undefined;
-		if (
-			!owner ||
-			Math.floor(owner.x) !== Math.floor(block.location.x) ||
-			Math.floor(owner.y) !== Math.floor(block.location.y) ||
-			Math.floor(owner.z) !== Math.floor(block.location.z)
-		) {
-			return undefined;
-		}
-		return entity;
-	}
-
-	getBlock(entity: Entity): Block | undefined {
-		if (!entity.isValid || entity.typeId !== this.entityId) {
-			return undefined;
-		}
-		const owner = entity.getDynamicProperty(this.getOwnerKey()) as Vector3 | undefined;
-		if (!owner || !entity.dimension.isChunkLoaded(owner)) {
-			return undefined;
-		}
-		const block = entity.dimension.getBlock(owner);
-		if (!block?.isValid || block.typeId !== this.blockId) {
-			return undefined;
-		}
-		return block;
+		const owner = entity.getDynamicProperty(this.ownerKey) as
+			| Vector3
+			| undefined;
+		return owner &&
+			Vector.distance(
+				Vector.apply(owner, Math.floor),
+				Vector.apply(block.location, Math.floor),
+			) === 0
+			? entity
+			: undefined;
 	}
 
 	ensure(block: Block): Entity | undefined {
 		const existing = this.getEntity(block);
-		if (existing) {
-			return existing;
-		}
-		if (!block.isValid || block.typeId !== this.blockId) {
-			return undefined;
-		}
-		const dynamicProperties = block.getComponent(BlockDynamicPropertiesComponent.componentId);
-		if (!dynamicProperties) {
-			return undefined;
-		}
+		if (existing) return existing;
+		if (!block.isValid || block.typeId !== this.blockId) return undefined;
+		const props = block.getComponent(
+			BlockDynamicPropertiesComponent.componentId,
+		);
+		if (!props) return undefined;
 
-		const blockLocation: Vector3 = {
-			x: Math.floor(block.location.x),
-			y: Math.floor(block.location.y),
-			z: Math.floor(block.location.z),
-		};
-		const entity = block.dimension.spawnEntity(this.entityId, block.bottomCenter());
-		entity.setDynamicProperty(this.getOwnerKey(), blockLocation);
-		dynamicProperties.set(this.getEntityIdKey(), entity.id);
-
-		this.removeAt(block.dimension, blockLocation, entity.id);
+		const location = Vector.apply(block.location, Math.floor);
+		const entity = block.dimension.spawnEntity(
+			this.entityId,
+			block.bottomCenter(),
+		);
+		entity.setDynamicProperty(this.ownerKey, location);
+		props.set(this.entityIdKey, entity.id);
+		this.align(block, entity);
+		this.removeAt(block.dimension, location, entity.id);
 		return entity;
 	}
 
-	private getOwnerKey(): string {
-		if (!this.ownerKey) {
-			this.ownerKey = `${getNamespace()}:ownerBlockLocation`;
-		}
-		return this.ownerKey;
-	}
-
-	private getEntityIdKey(): string {
-		if (!this.entityIdKey) {
-			this.entityIdKey = `${getNamespace()}:companionEntityId`;
-		}
-		return this.entityIdKey;
-	}
-
-	private removeAt(dimension: Dimension, blockLocation: Vector3, keepEntityId?: string): void {
-		const flooredX = Math.floor(blockLocation.x);
-		const flooredY = Math.floor(blockLocation.y);
-		const flooredZ = Math.floor(blockLocation.z);
-		if (!dimension.isChunkLoaded({ x: flooredX, y: flooredY, z: flooredZ })) {
+	private align(block: Block, entity: Entity): void {
+		if (!block.isValid || !entity.isValid) return;
+		const target = block.bottomCenter();
+		if (!this.alignToCardinalDirection) {
+			entity.teleport(target);
 			return;
 		}
-		const nearbyEntities = dimension.getEntities({
-			type: this.entityId,
-			location: { x: flooredX + 0.5, y: flooredY, z: flooredZ + 0.5 },
-			maxDistance: 0.75,
-		});
-
-		const ownerKey = this.getOwnerKey();
-		for (const entity of nearbyEntities) {
-			if (!entity.isValid || entity.id === keepEntityId) {
-				continue;
-			}
-			const owner = entity.getDynamicProperty(ownerKey) as Vector3 | undefined;
-			const belongsHere =
-				!owner ||
-				(Math.floor(owner.x) === flooredX &&
-					Math.floor(owner.y) === flooredY &&
-					Math.floor(owner.z) === flooredZ);
-			if (belongsHere) {
-				entity.remove();
-			}
-		}
+		const dir = block.permutation.getState("minecraft:cardinal_direction");
+		const yaw = dir ? (CARDINAL_YAW[dir] ?? 0) : 0;
+		entity.teleport(target, { rotation: { x: 0, y: yaw } });
 	}
 
-	private validateLoadedEntities(): void {
-		for (const dimensionType of DimensionTypes.getAll()) {
-			const dimension = world.getDimension(dimensionType.typeId);
-			for (const entity of dimension.getEntities({ type: this.entityId })) {
-				this.scheduleValidation(entity);
-			}
+	private notifyReady(block: Block, entity: Entity): void {
+		this.align(block, entity);
+		this.onReady?.(block, entity);
+	}
+
+	private removeAt(
+		dimension: Dimension,
+		blockLocation: Vector3,
+		keepEntityId?: string,
+	): void {
+		const loc = Vector.apply(blockLocation, Math.floor);
+		if (!dimension.isChunkLoaded(loc)) return;
+		const nearby = dimension.getEntities({
+			type: this.entityId,
+			location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 },
+			maxDistance: 0.75,
+		});
+		for (const entity of nearby) {
+			if (!entity.isValid || entity.id === keepEntityId) continue;
+			const owner = entity.getDynamicProperty(this.ownerKey) as
+				| Vector3
+				| undefined;
+			if (!owner || Vector.distance(Vector.apply(owner, Math.floor), loc) === 0)
+				entity.remove();
 		}
 	}
 
 	private validate(entity: Entity): void {
-		if (!entity.isValid || entity.typeId !== this.entityId) {
-			return;
-		}
-		const owner = entity.getDynamicProperty(this.getOwnerKey()) as Vector3 | undefined;
+		if (!entity.isValid || entity.typeId !== this.entityId) return;
+		const owner = entity.getDynamicProperty(this.ownerKey) as
+			| Vector3
+			| undefined;
 		const { min, max } = entity.dimension.heightRange;
 		if (!owner || owner.y < min || owner.y >= max) {
 			entity.remove();
 			return;
 		}
-		if (!entity.dimension.isChunkLoaded(owner)) {
-			return;
-		}
+		if (!entity.dimension.isChunkLoaded(owner)) return;
 		const block = entity.dimension.getBlock(owner);
-		if (!block?.isValid) {
-			return;
-		}
+		if (!block?.isValid) return;
 		if (block.typeId !== this.blockId) {
 			entity.remove();
 			return;
 		}
-		const dynamicProperties = block.getComponent(BlockDynamicPropertiesComponent.componentId);
-		const storedId = dynamicProperties?.get(this.getEntityIdKey()) as string | undefined;
+		const storedId = block
+			.getComponent(BlockDynamicPropertiesComponent.componentId)
+			?.get(this.entityIdKey) as string | undefined;
 		if (storedId !== entity.id) {
 			entity.remove();
-			this.ensure(block);
+			const replacement = this.ensure(block);
+			if (replacement) this.notifyReady(block, replacement);
+			return;
 		}
+		this.notifyReady(block, entity);
 	}
 
 	private scheduleValidation(
 		entity: Entity,
-		retriesRemaining: number = BlockCompanion.MAX_VALIDATION_RETRIES,
+		retries = BlockCompanion.MAX_VALIDATION_RETRIES,
 	): void {
-		const ownerKey = this.getOwnerKey();
-		const runValidation = (): void => {
-			if (!entity.isValid) {
-				return;
-			}
-			const owner = entity.getDynamicProperty(ownerKey) as Vector3 | undefined;
-			if (owner && !entity.dimension.isChunkLoaded(owner) && retriesRemaining > 0) {
-				retriesRemaining--;
-				system.runTimeout(runValidation, BlockCompanion.VALIDATION_RETRY_DELAY_TICKS);
+		const run = (): void => {
+			if (!entity.isValid) return;
+			const owner = entity.getDynamicProperty(this.ownerKey) as
+				| Vector3
+				| undefined;
+			if (owner && !entity.dimension.isChunkLoaded(owner) && retries > 0) {
+				retries--;
+				system.runTimeout(run, BlockCompanion.VALIDATION_RETRY_DELAY_TICKS);
 				return;
 			}
 			this.validate(entity);
 		};
 		// Defer 1 tick so dynamic properties and the owning block finish initializing.
-		system.run(runValidation);
+		system.run(run);
 	}
 
-	private onEntitySpawnOrLoad(event: EntitySpawnAfterEvent | EntityLoadAfterEvent): void {
-		const entity = event.entity;
-		if (!entity.isValid || entity.typeId !== this.entityId) {
-			return;
-		}
-		this.scheduleValidation(entity);
-	}
-
-	private onEntityDie(event: EntityDieAfterEvent): void {
-		const deadEntity = event.deadEntity;
-		if (!deadEntity.isValid) {
-			return;
-		}
+	private onEntityDie(deadEntity: Entity): void {
+		if (!deadEntity.isValid) return;
 		const dimension = deadEntity.dimension;
-		const owner = deadEntity.getDynamicProperty(this.getOwnerKey()) as Vector3 | undefined;
+		const owner = deadEntity.getDynamicProperty(this.ownerKey) as
+			| Vector3
+			| undefined;
 		deadEntity.remove();
-		if (!owner) {
-			return;
-		}
+		if (!owner) return;
 		system.run((): void => {
-			if (!dimension.isChunkLoaded(owner)) {
-				return;
-			}
+			if (!dimension.isChunkLoaded(owner)) return;
 			const block = dimension.getBlock(owner);
 			if (block?.isValid && block.typeId === this.blockId) {
-				this.ensure(block);
+				const respawned = this.ensure(block);
+				if (respawned) this.notifyReady(block, respawned);
 			}
 		});
 	}

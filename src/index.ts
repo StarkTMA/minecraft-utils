@@ -1,1 +1,1 @@
-export { getNamespace, setNamespace } from "./namespace";
+export { getNamespace, namespaced, setNamespace } from "./namespace";

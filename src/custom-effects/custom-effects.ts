@@ -16,7 +16,7 @@ import {
 	EffectObject,
 } from "./types";
 
-const DEFAULT_EXCLUDED_TYPES = [
+export const DEFAULT_EXCLUDED_TYPES = [
 	"minecraft:item",
 	"minecraft:arrow",
 	"minecraft:xp_orb",
@@ -31,6 +31,7 @@ export class CustomEffects {
 	private configs = new Map<string, EffectConfig>();
 	private tracked = new Map<string, Entity>();
 	private databases = new Map<string, EffectDatabase>();
+	private started = false;
 	private readonly origin = Math.random().toString(36).slice(2);
 
 	static getInstance(): CustomEffects {
@@ -73,8 +74,6 @@ export class CustomEffects {
 			)
 		)
 			return;
-		config.onAdd?.(entity, amplifier, duration);
-
 		const db = this.database(entity);
 		const existing = db.getObject(id);
 		const stronger =
@@ -85,6 +84,7 @@ export class CustomEffects {
 		if (stronger) {
 			db.updateObject({ id, amplifier, duration });
 			db.forceSave();
+			config.onAdd?.(entity, amplifier, duration);
 			if (!existing) this.playSound(entity, config.sounds?.start);
 		}
 		this.tracked.set(entity.id, entity);
@@ -127,14 +127,22 @@ export class CustomEffects {
 	}
 
 	hasEffect(entity: Entity, id: string): boolean {
+		if (!this.databases.has(entity.id) && !EffectDatabase.hasStoredEffects(entity)) {
+			return false;
+		}
 		return this.database(entity).hasObject(id);
 	}
 
 	getEffects(entity: Entity): EffectObject[] {
+		if (!this.databases.has(entity.id) && !EffectDatabase.hasStoredEffects(entity)) {
+			return [];
+		}
 		return this.database(entity).getAllObjects();
 	}
 
 	start(debug = false): void {
+		if (this.started) return;
+		this.started = true;
 		system.afterEvents.scriptEventReceive.subscribe(
 			(event) => this.receive(event.id, event.message),
 			{
@@ -217,11 +225,20 @@ export class CustomEffects {
 			entity.hasComponent(EntityItemComponent.componentId)
 		)
 			return;
-		if (this.database(entity).getAllObjects().length > 0)
+		if (
+			!this.databases.has(entity.id) &&
+			!EffectDatabase.hasStoredEffects(entity)
+		)
+			return;
+		if (this.database(entity).getAllObjects().length > 0) {
 			this.tracked.set(entity.id, entity);
+		} else {
+			this.untrack(entity.id);
+		}
 	}
 
 	private untrack(id: string): void {
+		this.databases.get(id)?.dispose();
 		this.databases.delete(id);
 		this.tracked.delete(id);
 	}
