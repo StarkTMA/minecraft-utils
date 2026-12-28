@@ -30,7 +30,7 @@ Generic and voxel-oriented spatial algorithms. `GraphSearch` supports breadth-fi
 
 ### `@starktma/minecraft-utils/blocks`
 
-Lifecycle management for custom blocks paired with backing entities. `BlockCompanion` maintains a 1-to-1 link between a custom block and a companion entity using `BlockDynamicPropertiesComponent` (requires `@minecraft/server` 2.12+). It registers the block component's placement and break handlers, cleans up orphaned or duplicate entities on spawn and load, captures optional state when a companion dies, and respawns it on the owning block on the next tick.
+Lifecycle management for custom blocks paired with backing entities. `BlockCompanion` maintains a minimal, self-healing 1-to-1 link between a custom block and a companion entity using `BlockDynamicPropertiesComponent` (requires `@minecraft/server` 2.12+). It registers placement and break handlers, registers `onRandomTick` by default (and opt-in `onTick` via `ensureOnTick` for blocks declaring `minecraft:tick`) so blocks always keep a valid companion entity, validates companions on spawn, load (with brief retries while chunks finish loading), and world load—removing orphans or duplicates and repairing stale links—respawns killed companions on the next tick, and exposes `getEntity`, `getBlock`, and `ensure`.
 
 ### `@starktma/minecraft-utils/helpers`
 
