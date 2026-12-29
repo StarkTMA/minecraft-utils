@@ -28,6 +28,12 @@ export class CustomEffects {
 	private configs = new Map<string, EffectConfig>();
 	private tracked = new Map<string, Entity>();
 	private databases = new Map<string, EffectDatabase>();
+	private beforeAddEvents: ((
+		entity: Entity,
+		effect: EffectObject,
+	) => boolean | void)[] = [];
+	private afterAddEvents: ((entity: Entity, effect: EffectObject) => void)[] =
+		[];
 	private started = false;
 	private commandRegistered = false;
 	private readonly origin = Math.random().toString(36).slice(2);
@@ -50,6 +56,16 @@ export class CustomEffects {
 		};
 	}
 
+	beforeAdd(
+		event: (entity: Entity, effect: EffectObject) => boolean | void,
+	): void {
+		this.beforeAddEvents.push(event);
+	}
+
+	afterAdd(event: (entity: Entity, effect: EffectObject) => void): void {
+		this.afterAddEvents.push(event);
+	}
+
 	addEffect(entity: Entity, effect: EffectObject): void {
 		const config = this.configs.get(effect.id);
 		if (!config) {
@@ -62,6 +78,12 @@ export class CustomEffects {
 			)
 		)
 			return;
+		if (
+			this.beforeAddEvents.some(
+				(event) => event(entity, effect) === false,
+			)
+		)
+			return;
 		const db = this.database(entity);
 		const existing = db.getObject(effect.id);
 		const stronger =
@@ -70,13 +92,14 @@ export class CustomEffects {
 			(effect.amplifier === existing.amplifier &&
 				effect.duration > existing.duration);
 
+		this.tracked.set(entity.id, entity);
 		if (stronger) {
 			db.updateObject(effect);
 			db.forceSave();
 			config.onAdd?.(entity, effect);
 			if (!existing) this.playSound(entity, config.sounds?.start);
+			for (const event of this.afterAddEvents) event(entity, effect);
 		}
-		this.tracked.set(entity.id, entity);
 	}
 
 	removeEffect(entity: Entity, id: string): void {
@@ -188,6 +211,7 @@ export class CustomEffects {
 		const effects = db.getAllObjects();
 
 		for (const effect of effects) {
+			if (!db.hasObject(effect.id)) continue;
 			const config = this.configs.get(effect.id);
 			config?.onTick?.(entity, effect);
 
@@ -196,7 +220,11 @@ export class CustomEffects {
 
 			if (system.currentTick % 40 === 0)
 				this.playSound(entity, config?.sounds?.ambient, 0.5);
-			if (system.currentTick % 20 === 0 && config && !current.hideParticles)
+			if (
+				system.currentTick % 20 === 0 &&
+				config &&
+				!current.hideParticles
+			)
 				this.spawnParticle(entity, config);
 
 			if (current.duration > 1) {

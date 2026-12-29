@@ -2,18 +2,18 @@
 
 TypeScript utilities for the Minecraft Bedrock Script API. Each module is its own import path.
 
-| Import path | Contents |
-| --- | --- |
-| `@starktma/minecraft-utils` | `setNamespace`, `getNamespace`, `namespaced` |
-| `@starktma/minecraft-utils/math` | `Vector`, `Trigonometry`, `clamp`, `inRange`, `hexToRgba`, `Perlin2D` |
-| `@starktma/minecraft-utils/spatial` | `GraphSearch`, `BFSScanner`, `VolumeScanResult`, `AStarPathfinder`, `getBlocksInASphere`, `getBlocksInRadius` |
-| `@starktma/minecraft-utils/blocks` | `BlockCompanion` |
-| `@starktma/minecraft-utils/helpers` | `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar`, `exchangeHeldItem`, `TickLock` |
-| `@starktma/minecraft-utils/custom-effects` | `CustomEffects`, `customEffects`, `DEFAULT_EXCLUDED_TYPES` |
-| `@starktma/minecraft-utils/potions` | `Potions`, `potions` |
-| `@starktma/minecraft-utils/database` | `SimpleDatabase`, `SimpleObject` |
-| `@starktma/minecraft-utils/entity-system` | `EntityWrapper`, `PlayerWrapper`, `EntityManager`, `PlayerManager`, `AIGoal`, `AIGoalSystem`, `EventGroup`, `SpatialTracker`, `EntityAttributeDatabase` |
-| `@starktma/minecraft-utils/game-state-machine` | `stateMachine`, `mainBranch`, `mainLevel0` |
+| Import path                                    | Contents                                                                                                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@starktma/minecraft-utils`                    | `setNamespace`, `getNamespace`, `namespaced`                                                                                                            |
+| `@starktma/minecraft-utils/math`               | `Vector`, `Trigonometry`, `clamp`, `inRange`, `hexToRgba`, `Perlin2D`                                                                                   |
+| `@starktma/minecraft-utils/spatial`            | `GraphSearch`, `BFSScanner`, `VolumeScanResult`, `AStarPathfinder`, `getBlocksInASphere`, `getBlocksInRadius`                                           |
+| `@starktma/minecraft-utils/blocks`             | `BlockCompanion`                                                                                                                                        |
+| `@starktma/minecraft-utils/helpers`            | `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar`, `exchangeHeldItem`, `TickLock`               |
+| `@starktma/minecraft-utils/custom-effects`     | `CustomEffects`, `customEffects`, `DEFAULT_EXCLUDED_TYPES`                                                                                              |
+| `@starktma/minecraft-utils/potions`            | `Potions`, `potions`                                                                                                                                    |
+| `@starktma/minecraft-utils/database`           | `SimpleDatabase`, `SimpleObject`                                                                                                                        |
+| `@starktma/minecraft-utils/entity-system`      | `EntityWrapper`, `PlayerWrapper`, `EntityManager`, `PlayerManager`, `AIGoal`, `AIGoalSystem`, `EventGroup`, `SpatialTracker`, `EntityAttributeDatabase` |
+| `@starktma/minecraft-utils/game-state-machine` | `stateMachine`, `mainBranch`, `mainLevel0`                                                                                                              |
 
 ## Modules
 
@@ -27,7 +27,7 @@ Stateless math helpers for 2D/3D Bedrock development. Includes `Vector` operatio
 
 ### `@starktma/minecraft-utils/spatial`
 
-Generic and voxel-oriented spatial algorithms. `GraphSearch` supports breadth-first, depth-first, Dijkstra, and A* search over arbitrary graphs with configurable depth/node limits and expansion predicates. `BFSScanner` is a low-allocation flood fill over a bounded block volume designed to run inside `system.runJob`, writing into `VolumeScanResult` (a chunked 16×16×16 bitmask grid that implements `PathfindingGrid` for `AStarPathfinder`). Also exports `getBlocksInASphere` and `getBlocksInRadius` for simple region block queries.
+Generic and voxel-oriented spatial algorithms. `GraphSearch` supports breadth-first, depth-first, Dijkstra, and A\* search over arbitrary graphs with configurable depth/node limits and expansion predicates. `BFSScanner` is a low-allocation flood fill over a bounded block volume designed to run inside `system.runJob`, writing into `VolumeScanResult` (a chunked 16×16×16 bitmask grid that implements `PathfindingGrid` for `AStarPathfinder`). Also exports `getBlocksInASphere` and `getBlocksInRadius` for simple region block queries.
 
 ### `@starktma/minecraft-utils/blocks`
 
@@ -39,7 +39,7 @@ Small, mostly stateless Bedrock utility helpers. Includes `StructuresManager` fo
 
 ### `@starktma/minecraft-utils/custom-effects`
 
-Runtime system for defining and managing custom status effects on entities. `CustomEffects` (exported as the `customEffects` singleton) registers effect definitions with `onAdd`, `onTick`, and `onRemove` hooks, optional start/ambient/end sounds, and colored particles. Active effects are persisted per entity via `SimpleDatabase`, cleared when drinking a milk bucket, inspectable with an optional actionbar debug HUD, controllable via `customEffects.registerCommand(startup)` (`/<namespace>:effect`), and synchronized across packs through script events under `<namespace>_effects`.
+Runtime system for defining and managing custom status effects on entities. `CustomEffects` (exported as the `customEffects` singleton) registers effect definitions with `onAdd`, `onTick`, and `onRemove` hooks, global `beforeAdd` and `afterAdd` event hooks, optional start/ambient/end sounds, and colored particles. Active effects are persisted per entity via `SimpleDatabase`, cleared when drinking a milk bucket, inspectable with an optional actionbar debug HUD, controllable via `customEffects.registerCommand(startup)` (`/<namespace>:custom_effect`), and synchronized across packs through script events under `<namespace>_effects`.
 
 ### `@starktma/minecraft-utils/potions`
 
@@ -74,6 +74,7 @@ src/
 ```
 
 Naming conventions (enforced via `npm run lint` / Biome):
+
 - Files and directories: `kebab-case` (use `types.ts` for shared interfaces/enums)
 - Classes, interfaces, type aliases, enums, enum members, type parameters: `PascalCase`
 - Functions, methods, properties, parameters, variables: `camelCase`

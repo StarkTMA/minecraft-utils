@@ -40,7 +40,7 @@ export function registerEffectCommand(
 	]);
 
 	const command: CustomCommand = {
-		name: namespaced("effect"),
+		name: namespaced("custom_effect"),
 		description: "Add or remove custom effects on entities.",
 		permissionLevel: CommandPermissionLevel.GameDirectors,
 		cheatsRequired: true,
