@@ -10,6 +10,7 @@ TypeScript utilities for the Minecraft Bedrock Script API. Each module is its ow
 | `@starktma/minecraft-utils/blocks` | `BlockCompanion` |
 | `@starktma/minecraft-utils/helpers` | `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar`, `exchangeHeldItem`, `TickLock` |
 | `@starktma/minecraft-utils/custom-effects` | `CustomEffects`, `customEffects`, `DEFAULT_EXCLUDED_TYPES` |
+| `@starktma/minecraft-utils/potions` | `Potions`, `potions` |
 | `@starktma/minecraft-utils/database` | `SimpleDatabase`, `SimpleObject` |
 | `@starktma/minecraft-utils/entity-system` | `EntityWrapper`, `PlayerWrapper`, `EntityManager`, `PlayerManager`, `AIGoal`, `AIGoalSystem`, `EventGroup`, `SpatialTracker`, `EntityAttributeDatabase` |
 | `@starktma/minecraft-utils/game-state-machine` | `stateMachine`, `mainBranch`, `mainLevel0` |
@@ -40,6 +41,10 @@ Small, mostly stateless Bedrock utility helpers. Includes `StructuresManager` fo
 
 Runtime system for defining and managing custom status effects on entities. `CustomEffects` (exported as the `customEffects` singleton) registers effect definitions with `onAdd`, `onTick`, and `onRemove` hooks, optional start/ambient/end sounds, and colored particles. Active effects are persisted per entity via `SimpleDatabase`, cleared when drinking a milk bucket, inspectable with an optional actionbar debug HUD, and synchronized across packs through script events under `<namespace>_effects`.
 
+### `@starktma/minecraft-utils/potions`
+
+Standalone delivery runtime for custom drinkable, splash, and lingering potions. `potions.register(startup, effects?)` wires the `<namespace>:potion_effect` item component (matched by `id`) and `<namespace>:potion_projectile` hit handling (indexed by `effect_id` using `effect.color`), reusing `Effect` and `EffectObject` from `custom-effects`. Also provides `potions.add(...effects)` and `potions.splash(...)`.
+
 ### `@starktma/minecraft-utils/database`
 
 Persistent JSON storage backed by world or entity dynamic properties. `SimpleDatabase<T>` stores records with an `id` (`SimpleObject`), caches them in memory, provides CRUD operations, initializes lazily without writing empty data, and batches writes via `saveThreshold` / `saveInterval` using a one-shot timeout and an auto-unsubscribed shutdown listener. `DatabaseManager` handles serialization and transparently splits payloads that exceed Minecraft's 32,767-character dynamic property limit. Because the constructor reads the world, instantiate subclasses after the world has loaded.
@@ -62,6 +67,7 @@ src/
   blocks/                 block-companion
   helpers/                structures-manager, display, entity-relative, grid, inventory
   custom-effects/         custom-effects, effect-database, types
+  potions/                potions
   database/               database-manager, simple-database, types
   entity-system/          core/ (wrappers, managers, event-group, entity-attribute-database), ai/ (ai-goal, ai-goal-system), spatial-tracker
   game-state-machine/     state-machine, state-machine-events, state-machine-player-manager, branch, level, branch-database, player-database, types

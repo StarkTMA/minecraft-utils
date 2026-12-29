@@ -13,22 +13,22 @@ export interface EffectConfig {
 	particleType?: string;
 	excludedTypes?: string[];
 	onTick?: (entity: Entity, effect: EffectObject) => void;
-	onAdd?: (entity: Entity, amplifier: number, duration: number) => void;
+	onAdd?: (entity: Entity, effect: EffectObject) => void;
 	onRemove?: (entity: Entity) => void;
 }
 
 export interface Effect {
 	readonly id: string;
-	add(entity: Entity, amplifier: number, duration: number): void;
+	readonly color?: string;
+	add(entity: Entity, effect: Omit<EffectObject, "id">): void;
 	remove(entity: Entity): void;
 	has(entity: Entity): boolean;
 }
 
 export interface EffectMessage {
 	entity: string;
-	effect?: string;
-	amplifier?: number;
-	duration?: number;
+	id?: string;
+	effect?: EffectObject;
 	origin?: string;
 	ticks?: number;
 	except?: string[];

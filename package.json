@@ -1,6 +1,6 @@
 {
 	"name": "@starktma/minecraft-utils",
-	"version": "2.1.0",
+	"version": "2.1.1",
 	"description": "",
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",
@@ -37,6 +37,10 @@
 		"./custom-effects": {
 			"import": "./dist/custom-effects/index.js",
 			"types": "./dist/custom-effects/index.d.ts"
+		},
+		"./potions": {
+			"import": "./dist/potions/index.js",
+			"types": "./dist/potions/index.d.ts"
 		},
 		"./database": {
 			"import": "./dist/database/index.js",

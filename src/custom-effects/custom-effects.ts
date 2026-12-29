@@ -9,12 +9,7 @@ import {
 import { hexToRgba } from "../math";
 import { getNamespace } from "../namespace";
 import { EffectDatabase } from "./effect-database";
-import {
-	Effect,
-	EffectConfig,
-	EffectMessage,
-	EffectObject,
-} from "./types";
+import { Effect, EffectConfig, EffectMessage, EffectObject } from "./types";
 
 export const DEFAULT_EXCLUDED_TYPES = [
 	"minecraft:item",
@@ -45,27 +40,17 @@ export class CustomEffects {
 		this.configs.set(id, config);
 		return {
 			id,
-			add: (entity, amplifier, duration) =>
-				this.addEffect(entity, id, amplifier, duration),
+			color: config.color,
+			add: (entity, effect) => this.addEffect(entity, { id, ...effect }),
 			remove: (entity) => this.removeEffect(entity, id),
 			has: (entity) => this.hasEffect(entity, id),
 		};
 	}
 
-	addEffect(
-		entity: Entity,
-		id: string,
-		amplifier: number,
-		duration: number,
-	): void {
-		const config = this.configs.get(id);
+	addEffect(entity: Entity, effect: EffectObject): void {
+		const config = this.configs.get(effect.id);
 		if (!config) {
-			this.send("add", {
-				entity: entity.id,
-				effect: id,
-				amplifier,
-				duration,
-			});
+			this.send("add", { entity: entity.id, effect });
 			return;
 		}
 		if (
@@ -75,16 +60,17 @@ export class CustomEffects {
 		)
 			return;
 		const db = this.database(entity);
-		const existing = db.getObject(id);
+		const existing = db.getObject(effect.id);
 		const stronger =
 			!existing ||
-			amplifier > existing.amplifier ||
-			(amplifier === existing.amplifier && duration > existing.duration);
+			effect.amplifier > existing.amplifier ||
+			(effect.amplifier === existing.amplifier &&
+				effect.duration > existing.duration);
 
 		if (stronger) {
-			db.updateObject({ id, amplifier, duration });
+			db.updateObject(effect);
 			db.forceSave();
-			config.onAdd?.(entity, amplifier, duration);
+			config.onAdd?.(entity, effect);
 			if (!existing) this.playSound(entity, config.sounds?.start);
 		}
 		this.tracked.set(entity.id, entity);
@@ -93,7 +79,7 @@ export class CustomEffects {
 	removeEffect(entity: Entity, id: string): void {
 		const config = this.configs.get(id);
 		if (!config) {
-			this.send("remove", { entity: entity.id, effect: id });
+			this.send("remove", { entity: entity.id, id });
 			return;
 		}
 
@@ -127,14 +113,20 @@ export class CustomEffects {
 	}
 
 	hasEffect(entity: Entity, id: string): boolean {
-		if (!this.databases.has(entity.id) && !EffectDatabase.hasStoredEffects(entity)) {
+		if (
+			!this.databases.has(entity.id) &&
+			!EffectDatabase.hasStoredEffects(entity)
+		) {
 			return false;
 		}
 		return this.database(entity).hasObject(id);
 	}
 
 	getEffects(entity: Entity): EffectObject[] {
-		if (!this.databases.has(entity.id) && !EffectDatabase.hasStoredEffects(entity)) {
+		if (
+			!this.databases.has(entity.id) &&
+			!EffectDatabase.hasStoredEffects(entity)
+		) {
 			return [];
 		}
 		return this.database(entity).getAllObjects();
@@ -317,17 +309,14 @@ export class CustomEffects {
 			}
 			return;
 		}
-		if (!message.effect || !this.configs.has(message.effect)) return;
-
 		if (eventId === `${ns}:add`) {
-			this.addEffect(
-				entity,
-				message.effect,
-				message.amplifier ?? 0,
-				message.duration ?? 0,
-			);
+			if (message.effect && this.configs.has(message.effect.id)) {
+				this.addEffect(entity, message.effect);
+			}
 		} else if (eventId === `${ns}:remove`) {
-			this.removeEffect(entity, message.effect);
+			if (message.id && this.configs.has(message.id)) {
+				this.removeEffect(entity, message.id);
+			}
 		}
 	}
 
