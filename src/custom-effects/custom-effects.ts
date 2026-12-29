@@ -3,11 +3,13 @@ import {
 	EntityItemComponent,
 	MolangVariableMap,
 	RGBA,
+	type StartupEvent,
 	system,
 	world,
 } from "@minecraft/server";
 import { hexToRgba } from "../math";
 import { getNamespace } from "../namespace";
+import { registerEffectCommand } from "./effect-command";
 import { EffectDatabase } from "./effect-database";
 import { Effect, EffectConfig, EffectMessage, EffectObject } from "./types";
 
@@ -27,6 +29,7 @@ export class CustomEffects {
 	private tracked = new Map<string, Entity>();
 	private databases = new Map<string, EffectDatabase>();
 	private started = false;
+	private commandRegistered = false;
 	private readonly origin = Math.random().toString(36).slice(2);
 
 	static getInstance(): CustomEffects {
@@ -132,6 +135,12 @@ export class CustomEffects {
 		return this.database(entity).getAllObjects();
 	}
 
+	registerCommand(startup: StartupEvent): void {
+		if (this.commandRegistered) return;
+		this.commandRegistered = true;
+		registerEffectCommand(startup, this, [...this.configs.keys()]);
+	}
+
 	start(debug = false): void {
 		if (this.started) return;
 		this.started = true;
@@ -187,7 +196,7 @@ export class CustomEffects {
 
 			if (system.currentTick % 40 === 0)
 				this.playSound(entity, config?.sounds?.ambient, 0.5);
-			if (system.currentTick % 20 === 0 && config)
+			if (system.currentTick % 20 === 0 && config && !current.hideParticles)
 				this.spawnParticle(entity, config);
 
 			if (current.duration > 1) {

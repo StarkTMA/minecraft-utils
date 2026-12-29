@@ -39,7 +39,7 @@ Small, mostly stateless Bedrock utility helpers. Includes `StructuresManager` fo
 
 ### `@starktma/minecraft-utils/custom-effects`
 
-Runtime system for defining and managing custom status effects on entities. `CustomEffects` (exported as the `customEffects` singleton) registers effect definitions with `onAdd`, `onTick`, and `onRemove` hooks, optional start/ambient/end sounds, and colored particles. Active effects are persisted per entity via `SimpleDatabase`, cleared when drinking a milk bucket, inspectable with an optional actionbar debug HUD, and synchronized across packs through script events under `<namespace>_effects`.
+Runtime system for defining and managing custom status effects on entities. `CustomEffects` (exported as the `customEffects` singleton) registers effect definitions with `onAdd`, `onTick`, and `onRemove` hooks, optional start/ambient/end sounds, and colored particles. Active effects are persisted per entity via `SimpleDatabase`, cleared when drinking a milk bucket, inspectable with an optional actionbar debug HUD, controllable via `customEffects.registerCommand(startup)` (`/<namespace>:effect`), and synchronized across packs through script events under `<namespace>_effects`.
 
 ### `@starktma/minecraft-utils/potions`
 
@@ -66,7 +66,7 @@ src/
   spatial/                graph-search, bfs-scanner, volume-scan-result, a-star-pathfinder, block-queries
   blocks/                 block-companion
   helpers/                structures-manager, display, entity-relative, grid, inventory
-  custom-effects/         custom-effects, effect-database, types
+  custom-effects/         custom-effects, effect-command, effect-database, types
   potions/                potions
   database/               database-manager, simple-database, types
   entity-system/          core/ (wrappers, managers, event-group, entity-attribute-database), ai/ (ai-goal, ai-goal-system), spatial-tracker

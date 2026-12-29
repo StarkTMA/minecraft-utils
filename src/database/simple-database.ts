@@ -16,7 +16,12 @@ export class SimpleDatabase<T extends SimpleObject> {
 	private pendingChanges = 0;
 	private saveTimer?: number;
 	private shutdownSubscribed = false;
-	private readonly onShutdown = (): void => this.save();
+	private readonly onShutdown = (): void => {
+		this.pendingChanges = 0;
+		this.saveTimer = undefined;
+		this.shutdownSubscribed = false;
+		this.write();
+	};
 
 	protected saveInterval = 20 * 5;
 	protected saveThreshold = 20;
@@ -57,12 +62,16 @@ export class SimpleDatabase<T extends SimpleObject> {
 		}
 	}
 
-	private save(): void {
-		this.clearPending();
+	private write(): void {
 		if (this.targetEntity && !this.targetEntity.isValid) return;
 		try {
 			this.mainDb.addJsonDatabase(this.databaseName, this.localDb);
 		} catch {}
+	}
+
+	private save(): void {
+		this.clearPending();
+		this.write();
 	}
 
 	private scheduleSave(): void {

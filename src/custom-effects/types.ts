@@ -4,6 +4,7 @@ import { SimpleObject } from "../database";
 export interface EffectObject extends SimpleObject {
 	amplifier: number;
 	duration: number;
+	hideParticles?: boolean;
 }
 
 export interface EffectConfig {
