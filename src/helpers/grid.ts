@@ -10,7 +10,8 @@ import { Trigonometry } from "../math";
 export function snapYawToGrid(angle: number): number {
 	const gridSize = 90;
 	// Round to nearest grid step, then normalize into [0, 360)
-	const snapped = Math.round(Trigonometry.unsignedAngle(angle) / gridSize) * gridSize;
+	const snapped =
+		Math.round(Trigonometry.unsignedAngle(angle) / gridSize) * gridSize;
 	return ((snapped % 360) + 360) % 360;
 }
 

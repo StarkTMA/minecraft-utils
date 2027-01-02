@@ -38,7 +38,10 @@ class MinHeap<T> {
 		while (index > 0) {
 			const parent = (index - 1) >> 1;
 			if (this.items[parent].priority <= this.items[index].priority) break;
-			[this.items[parent], this.items[index]] = [this.items[index], this.items[parent]];
+			[this.items[parent], this.items[index]] = [
+				this.items[index],
+				this.items[parent],
+			];
 			index = parent;
 		}
 	}
@@ -48,12 +51,21 @@ class MinHeap<T> {
 			const left = (index << 1) + 1;
 			const right = left + 1;
 			let smallest = index;
-			if (left < this.items.length && this.items[left].priority < this.items[smallest].priority)
+			if (
+				left < this.items.length &&
+				this.items[left].priority < this.items[smallest].priority
+			)
 				smallest = left;
-			if (right < this.items.length && this.items[right].priority < this.items[smallest].priority)
+			if (
+				right < this.items.length &&
+				this.items[right].priority < this.items[smallest].priority
+			)
 				smallest = right;
 			if (smallest === index) break;
-			[this.items[index], this.items[smallest]] = [this.items[smallest], this.items[index]];
+			[this.items[index], this.items[smallest]] = [
+				this.items[smallest],
+				this.items[index],
+			];
 			index = smallest;
 		}
 	}
@@ -65,7 +77,9 @@ function toStarts<T>(start: T | Iterable<T>): T[] {
 	return [start as T];
 }
 
-function resolveOptions<T>(options?: number | SearchOptions<T>): SearchOptions<T> {
+function resolveOptions<T>(
+	options?: number | SearchOptions<T>,
+): SearchOptions<T> {
 	return typeof options === "number" ? { maxNodes: options } : (options ?? {});
 }
 
@@ -79,7 +93,11 @@ export class GraphSearch<T> {
 		start: T | Iterable<T>,
 		options?: number | SearchOptions<T>,
 	): Generator<Visit<T>> {
-		const { maxNodes = Infinity, maxDepth = Infinity, shouldExpand } = resolveOptions(options);
+		const {
+			maxNodes = Infinity,
+			maxDepth = Infinity,
+			shouldExpand,
+		} = resolveOptions(options);
 		const seen = new Set<string>();
 		const queue: Visit<T>[] = [];
 
@@ -114,7 +132,11 @@ export class GraphSearch<T> {
 		start: T | Iterable<T>,
 		options?: number | SearchOptions<T>,
 	): Generator<Visit<T>> {
-		const { maxNodes = Infinity, maxDepth = Infinity, shouldExpand } = resolveOptions(options);
+		const {
+			maxNodes = Infinity,
+			maxDepth = Infinity,
+			shouldExpand,
+		} = resolveOptions(options);
 		const seen = new Set<string>();
 		const stack: Visit<T>[] = toStarts(start)
 			.reverse()
@@ -179,7 +201,8 @@ export class GraphSearch<T> {
 		options?: number | SearchOptions<T>,
 	): T[] {
 		const nodes: T[] = [];
-		for (const visit of this.breadthFirst(start, options)) nodes.push(visit.node);
+		for (const visit of this.breadthFirst(start, options))
+			nodes.push(visit.node);
 		return nodes;
 	}
 
@@ -189,7 +212,11 @@ export class GraphSearch<T> {
 		heuristic: (node: T) => number,
 		options?: number | SearchOptions<T>,
 	): Generator<Visit<T>> {
-		const { maxNodes = Infinity, maxDepth = Infinity, shouldExpand } = resolveOptions(options);
+		const {
+			maxNodes = Infinity,
+			maxDepth = Infinity,
+			shouldExpand,
+		} = resolveOptions(options);
 		const settled = new Set<string>();
 		const bestCost = new Map<string, number>();
 		const frontier = new MinHeap<Visit<T>>();
@@ -228,7 +255,8 @@ export class GraphSearch<T> {
 
 	static pathTo<T>(visit: Visit<T>): Visit<T>[] {
 		const path: Visit<T>[] = [];
-		for (let step: Visit<T> | undefined = visit; step; step = step.previous) path.push(step);
+		for (let step: Visit<T> | undefined = visit; step; step = step.previous)
+			path.push(step);
 		return path.reverse();
 	}
 

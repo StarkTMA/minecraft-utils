@@ -80,19 +80,13 @@ export class CustomEffects {
 			return;
 		}
 		if (
-			(config.excludedTypes ?? DEFAULT_EXCLUDED_TYPES).includes(
-				entity.typeId,
-			)
+			(config.excludedTypes ?? DEFAULT_EXCLUDED_TYPES).includes(entity.typeId)
 		)
 			return;
 		const health = entity.getComponent(EntityHealthComponent.componentId);
 		if (health?.currentValue === 0) return;
 		if (this.isPrevented(entity, effect.id)) return;
-		if (
-			this.beforeAddEvents.some(
-				(event) => event(entity, effect) === false,
-			)
-		)
+		if (this.beforeAddEvents.some((event) => event(entity, effect) === false))
 			return;
 		const db = this.database(entity);
 		const existing = db.getObject(effect.id);
@@ -118,11 +112,7 @@ export class CustomEffects {
 		radius: number,
 		effect: EffectObject,
 	): void {
-		for (const entity of this.getTargetsInRadius(
-			dimension,
-			location,
-			radius,
-		)) {
+		for (const entity of this.getTargetsInRadius(dimension, location, radius)) {
 			this.addEffect(entity, effect);
 		}
 	}
@@ -163,8 +153,7 @@ export class CustomEffects {
 		db.eraseAllObjects();
 		db.forceSave();
 		this.untrack(entity.id);
-		for (const effect of effects)
-			this.end(entity, this.configs.get(effect.id));
+		for (const effect of effects) this.end(entity, this.configs.get(effect.id));
 	}
 
 	extendEffects(entity: Entity, ticks: number, except: string[] = []): void {
@@ -213,12 +202,8 @@ export class CustomEffects {
 			},
 		);
 
-		world.afterEvents.entitySpawn.subscribe(({ entity }) =>
-			this.track(entity),
-		);
-		world.afterEvents.entityLoad.subscribe(({ entity }) =>
-			this.track(entity),
-		);
+		world.afterEvents.entitySpawn.subscribe(({ entity }) => this.track(entity));
+		world.afterEvents.entityLoad.subscribe(({ entity }) => this.track(entity));
 		world.afterEvents.playerJoin.subscribe(({ playerId }) =>
 			this.track(world.getEntity(playerId)),
 		);
@@ -270,10 +255,7 @@ export class CustomEffects {
 				try {
 					config?.onTick?.(entity, effect);
 				} catch (error) {
-					console.error(
-						`Custom effect "${effect.id}" failed:`,
-						error,
-					);
+					console.error(`Custom effect "${effect.id}" failed:`, error);
 				}
 			}
 
@@ -282,11 +264,7 @@ export class CustomEffects {
 
 			if (system.currentTick % 40 === 0)
 				this.playSound(entity, config?.sounds?.ambient, 0.5);
-			if (
-				system.currentTick % 20 === 0 &&
-				config &&
-				!current.hideParticles
-			)
+			if (system.currentTick % 20 === 0 && config && !current.hideParticles)
 				this.spawnParticle(entity, config);
 
 			if (current.duration > 1) {
@@ -336,8 +314,7 @@ export class CustomEffects {
 
 	private forget(entityId: string): void {
 		this.untrack(entityId);
-		for (const config of this.configs.values())
-			config.onForget?.(entityId);
+		for (const config of this.configs.values()) config.onForget?.(entityId);
 	}
 
 	private isPrevented(entity: Entity, effectId: string): boolean {
@@ -412,11 +389,7 @@ export class CustomEffects {
 		const ns = eventNamespace();
 		if (eventId === `${ns}:extend`) {
 			if (message.origin !== this.origin) {
-				this.extendLocal(
-					entity,
-					message.ticks ?? 0,
-					message.except ?? [],
-				);
+				this.extendLocal(entity, message.ticks ?? 0, message.except ?? []);
 			}
 			return;
 		}
@@ -455,8 +428,7 @@ export class CustomEffects {
 					.split("_")
 					.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
 					.join(" ");
-				const amplifier =
-					NUMERALS[effect.amplifier] ?? effect.amplifier + 1;
+				const amplifier = NUMERALS[effect.amplifier] ?? effect.amplifier + 1;
 				return `§6${name}§r §7${amplifier}§r §8(${time}§8)§r`;
 			});
 			player.onScreenDisplay.setActionBar(

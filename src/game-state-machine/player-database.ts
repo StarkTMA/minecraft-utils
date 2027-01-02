@@ -1,5 +1,5 @@
-import { PlayerObject } from "./types";
 import { SimpleDatabase } from "../database";
+import { PlayerObject } from "./types";
 
 export class PlayerDatabase extends SimpleDatabase<PlayerObject> {
 	protected static instance: PlayerDatabase;

@@ -1,6 +1,6 @@
+import * as mc from "@minecraft/server";
 import { BranchDatabase } from "./branch-database";
 import { BranchObject, LevelState } from "./types";
-import * as mc from "@minecraft/server";
 
 class Events {
 	public onLevelLoad: (() => void)[];

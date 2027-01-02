@@ -1,7 +1,10 @@
 import { Entity, Player, Vector3 } from "@minecraft/server";
 import { Trigonometry } from "../math";
 
-export function getRelativeMovementDirection(player: Player, round: boolean): Vector3 {
+export function getRelativeMovementDirection(
+	player: Player,
+	round: boolean,
+): Vector3 {
 	const playerYaw = Trigonometry.radians(player.getRotation().y);
 	const { sin, cos } = { sin: Math.sin(playerYaw), cos: Math.cos(playerYaw) };
 

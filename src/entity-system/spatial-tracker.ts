@@ -5,8 +5,8 @@
 
 import { Vector2, Vector3 } from "@minecraft/server";
 import { Trigonometry } from "../math";
-import { EntityWrapper, EntityEvents } from "./core/entity-wrapper";
 import type { EntityManager } from "./core/entity-manager";
+import { EntityEvents, EntityWrapper } from "./core/entity-wrapper";
 
 export interface SpatialDistanceEntry<T> {
 	entity: T;
@@ -37,7 +37,10 @@ export class SpatialTracker<T extends EntityWrapper> {
 	}
 
 	private getGridKey(x: number, z: number): number {
-		return packGridKey(Math.floor(x) >> this.shift, Math.floor(z) >> this.shift);
+		return packGridKey(
+			Math.floor(x) >> this.shift,
+			Math.floor(z) >> this.shift,
+		);
 	}
 
 	attachTo(
@@ -89,7 +92,10 @@ export class SpatialTracker<T extends EntityWrapper> {
 		this.itemKeys.delete(item);
 	}
 
-	getEntitiesAtLocation(location: Vector3, range: number): SpatialDistanceEntry<T>[] {
+	getEntitiesAtLocation(
+		location: Vector3,
+		range: number,
+	): SpatialDistanceEntry<T>[] {
 		const results: SpatialDistanceEntry<T>[] = [];
 		const shift = this.shift;
 		const minX = Math.floor(location.x - range) >> shift;

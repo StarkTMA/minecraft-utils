@@ -4,11 +4,11 @@
  * Dispatches entity and manager lifecycle events across all registered `EventGroup` instances.
  */
 
-import { system, world, Entity } from "@minecraft/server";
-import { EntityWrapper, EntityEvents } from "./entity-wrapper";
-import { EventGroup } from "./event-group";
+import { Entity, system, world } from "@minecraft/server";
 import { AIGoal } from "../ai/ai-goal";
 import { SpatialTracker } from "../spatial-tracker";
+import { EntityEvents, EntityWrapper } from "./entity-wrapper";
+import { EventGroup } from "./event-group";
 
 export abstract class EntityManager<T extends EntityWrapper = EntityWrapper> {
 	private entities = new Map<string, T>();
@@ -67,7 +67,9 @@ export abstract class EntityManager<T extends EntityWrapper = EntityWrapper> {
 
 	get spatial(): SpatialTracker<T> {
 		if (!this.spatialTracker) {
-			throw new Error("Spatial tracker not enabled: call enableSpatialTracker() first");
+			throw new Error(
+				"Spatial tracker not enabled: call enableSpatialTracker() first",
+			);
 		}
 		return this.spatialTracker;
 	}

@@ -43,7 +43,10 @@ export class Perlin2D {
 		// Pseudo-random, but deterministic given the same seed
 		for (let currentIndex = 255; currentIndex > 0; currentIndex--) {
 			const randomIndex = Math.floor(random() * (currentIndex + 1));
-			[permutation[currentIndex], permutation[randomIndex]] = [permutation[randomIndex], permutation[currentIndex]]; // swap
+			[permutation[currentIndex], permutation[randomIndex]] = [
+				permutation[randomIndex],
+				permutation[currentIndex],
+			]; // swap
 		}
 
 		// Duplicate to 512 to allow cheap indexing with i & 255 and i+1 without bounds checks

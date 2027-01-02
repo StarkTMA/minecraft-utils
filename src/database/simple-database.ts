@@ -84,10 +84,7 @@ export class SimpleDatabase<T extends SimpleObject> {
 			this.pendingChanges >= this.saveThreshold &&
 			this.saveTimer === undefined
 		) {
-			this.saveTimer = system.runTimeout(
-				() => this.save(),
-				this.saveInterval,
-			);
+			this.saveTimer = system.runTimeout(() => this.save(), this.saveInterval);
 		}
 	}
 

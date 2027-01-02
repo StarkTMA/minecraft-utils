@@ -1,14 +1,18 @@
-import { Vector3, StructureRotation } from "@minecraft/server";
-import { snapYawToGrid } from "./grid";
+import { StructureRotation, Vector3 } from "@minecraft/server";
 import { Trigonometry } from "../math";
+import { snapYawToGrid } from "./grid";
 
 class StructuresManager {
 	static getRotationEnum(angle: number, offset?: number): StructureRotation {
-		const diff = snapYawToGrid(Trigonometry.unsignedAngle(angle - (offset ?? 0)));
+		const diff = snapYawToGrid(
+			Trigonometry.unsignedAngle(angle - (offset ?? 0)),
+		);
 
 		if (Math.abs(diff - 90) < Number.EPSILON) return StructureRotation.Rotate90;
-		if (Math.abs(diff - 180) < Number.EPSILON) return StructureRotation.Rotate180;
-		if (Math.abs(diff - 270) < Number.EPSILON) return StructureRotation.Rotate270;
+		if (Math.abs(diff - 180) < Number.EPSILON)
+			return StructureRotation.Rotate180;
+		if (Math.abs(diff - 270) < Number.EPSILON)
+			return StructureRotation.Rotate270;
 		return StructureRotation.None;
 	}
 

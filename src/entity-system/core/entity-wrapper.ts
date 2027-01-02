@@ -6,21 +6,21 @@
  */
 
 import {
-	Entity,
-	EntityHealthComponent,
-	EntityInventoryComponent,
-	EntityEquippableComponent,
-	Vector3,
 	Dimension,
-	EntityDamageCause,
 	Effect,
 	EffectType,
+	Entity,
+	EntityDamageCause,
+	EntityEquippableComponent,
+	EntityHealthComponent,
+	EntityInventoryComponent,
+	Vector3,
 } from "@minecraft/server";
 import { getNamespace } from "../../namespace";
-import { EntityAttributeDatabase } from "./entity-attribute-database";
-import type { EntityManager } from "./entity-manager";
 import { AIGoal } from "../ai/ai-goal";
 import { AIGoalSystem } from "../ai/ai-goal-system";
+import { EntityAttributeDatabase } from "./entity-attribute-database";
+import type { EntityManager } from "./entity-manager";
 
 export enum EntityEvents {
 	WorldLoad = "worldLoad",
@@ -243,7 +243,12 @@ export class EntityWrapper<E extends Entity = Entity> {
 		const newHp = Math.min(maxHp, currentHp + healAmount);
 		this.health = newHp;
 
-		this.manager?.triggerEntityEvent(EntityEvents.Heal, this, healAmount, source);
+		this.manager?.triggerEntityEvent(
+			EntityEvents.Heal,
+			this,
+			healAmount,
+			source,
+		);
 	}
 
 	// -------------------------------------------------------------------------

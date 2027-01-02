@@ -1,4 +1,4 @@
-import { Entity, world, World } from "@minecraft/server";
+import { Entity, World, world } from "@minecraft/server";
 
 /**
  * DatabaseManager is a class that manages databases stored in Minecraft's world properties.
@@ -48,9 +48,9 @@ export class DatabaseManager {
 		if (!this.isTargetValid()) return;
 		try {
 			const jsonString = JSON.stringify(database);
-			const existingProp = this.target.getDynamicProperty(
-				databaseName,
-			) as string | undefined;
+			const existingProp = this.target.getDynamicProperty(databaseName) as
+				| string
+				| undefined;
 			let existingChunks = 0;
 
 			if (existingProp) {
@@ -93,10 +93,7 @@ export class DatabaseManager {
 					this.target.setDynamicProperty(partName, chunk);
 				}
 				const meta = { [DatabaseManager.CHUNK_KEY]: chunkCount };
-				this.target.setDynamicProperty(
-					databaseName,
-					JSON.stringify(meta),
-				);
+				this.target.setDynamicProperty(databaseName, JSON.stringify(meta));
 			}
 		} catch {}
 	}

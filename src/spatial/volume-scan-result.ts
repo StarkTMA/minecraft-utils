@@ -45,7 +45,11 @@ export class VolumeScanResult implements PathfindingGrid {
 	 * Packs 3D chunk coordinates into a unique 53-bit safe integer key (zero heap allocation).
 	 * Supports X/Z chunk coordinates in [-524288, +524287] and Y chunk coordinates in [-4096, +4095].
 	 */
-	private static toChunkKey(chunkX: number, chunkY: number, chunkZ: number): number {
+	private static toChunkKey(
+		chunkX: number,
+		chunkY: number,
+		chunkZ: number,
+	): number {
 		const uX = (chunkX + 524288) & 0xfffff;
 		const uZ = (chunkZ + 524288) & 0xfffff;
 		const uY = (chunkY + 4096) & 0x1fff;
@@ -143,7 +147,11 @@ export class VolumeScanResult implements PathfindingGrid {
 	/**
 	 * Reads voxel occupancy: returns 1 if occupied, undefined otherwise.
 	 */
-	public get(worldX: number, worldY: number, worldZ: number): number | undefined {
+	public get(
+		worldX: number,
+		worldY: number,
+		worldZ: number,
+	): number | undefined {
 		const gridX = this.toGridCoordinate(worldX);
 		const gridY = this.toGridCoordinate(worldY);
 		const gridZ = this.toGridCoordinate(worldZ);

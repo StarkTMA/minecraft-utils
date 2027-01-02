@@ -1,5 +1,5 @@
-import { BranchObject } from "./types";
 import { SimpleDatabase } from "../database";
+import { BranchObject } from "./types";
 
 export class BranchDatabase extends SimpleDatabase<BranchObject> {
 	protected static instance: BranchDatabase;

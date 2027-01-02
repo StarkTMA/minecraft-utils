@@ -1,7 +1,7 @@
+import { getNamespace } from "../namespace";
 import { BranchDatabase } from "./branch-database";
 import { Level } from "./level";
 import { LevelState } from "./types";
-import { getNamespace } from "../namespace";
 
 class BranchManager {
 	protected branchDatabase: BranchDatabase = BranchDatabase.getInstance();
@@ -71,9 +71,7 @@ export class Branch extends BranchManager {
 		if (level) {
 			return level;
 		} else {
-			console.warn(
-				`Level not found, Error at Branch.getLevel(), ${levelName}`,
-			);
+			console.warn(`Level not found, Error at Branch.getLevel(), ${levelName}`);
 		}
 	}
 
@@ -138,8 +136,7 @@ export class Branch extends BranchManager {
 			// Progresses to the next level if it exists, the actual level states are handled in the level class
 			if (this.levelState == LevelState.Completed) {
 				const levelIds = Array.from(this.levels.keys());
-				const nextLevelId =
-					levelIds[levelIds.indexOf(level.identifier) + 1];
+				const nextLevelId = levelIds[levelIds.indexOf(level.identifier) + 1];
 				const nextLevel = this.levels.get(nextLevelId);
 
 				this.activeLevel = nextLevelId ? nextLevelId : undefined;

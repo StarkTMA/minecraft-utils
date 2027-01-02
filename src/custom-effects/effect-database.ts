@@ -7,7 +7,9 @@ export class EffectDatabase extends SimpleDatabase<EffectObject> {
 	static hasStoredEffects(entity: Entity): boolean {
 		if (!entity.isValid) return false;
 		try {
-			return entity.getDynamicProperty(`${getNamespace()}:effects`) !== undefined;
+			return (
+				entity.getDynamicProperty(`${getNamespace()}:effects`) !== undefined
+			);
 		} catch {
 			return false;
 		}

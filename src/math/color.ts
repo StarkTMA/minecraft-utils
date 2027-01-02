@@ -7,8 +7,15 @@ import { RGB, RGBA } from "@minecraft/server";
  * @returns An object containing the red, green, blue, and alpha components as numbers between 0 and 1.
  * @throws Error if the hex string is invalid.
  */
-export function hexToRgba(hex: string, stripAlpha: boolean = false): RGB | RGBA {
-	if (!/^#([a-fA-F0-9]{4}|[a-fA-F0-9]{8}|[a-fA-F0-9]{6}|[a-fA-F0-9]{3})$/.test(hex)) {
+export function hexToRgba(
+	hex: string,
+	stripAlpha: boolean = false,
+): RGB | RGBA {
+	if (
+		!/^#([a-fA-F0-9]{4}|[a-fA-F0-9]{8}|[a-fA-F0-9]{6}|[a-fA-F0-9]{3})$/.test(
+			hex,
+		)
+	) {
 		throw new Error("Invalid hex color");
 	}
 

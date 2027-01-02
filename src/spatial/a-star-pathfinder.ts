@@ -102,7 +102,11 @@ export class AStarPathfinder {
 	 * Packs 3D grid coordinates into a 53-bit safe integer key to avoid string or BigInt allocations.
 	 * Supports X/Z grid coordinates in [-524288, +524287] and Y grid coordinates in [-4096, +4095].
 	 */
-	private static toGridKey(gridX: number, gridY: number, gridZ: number): number {
+	private static toGridKey(
+		gridX: number,
+		gridY: number,
+		gridZ: number,
+	): number {
 		const uX = (gridX + 524288) & 0xfffff;
 		const uZ = (gridZ + 524288) & 0xfffff;
 		const uY = (gridY + 4096) & 0x1fff;
@@ -139,7 +143,9 @@ export class AStarPathfinder {
 		toY: number,
 		toZ: number,
 	): number {
-		return Math.abs(fromX - toX) + Math.abs(fromY - toY) + Math.abs(fromZ - toZ);
+		return (
+			Math.abs(fromX - toX) + Math.abs(fromY - toY) + Math.abs(fromZ - toZ)
+		);
 	}
 
 	/**
@@ -280,11 +286,7 @@ export class AStarPathfinder {
 				if (existingG !== undefined) {
 					if (existingG <= tentativeG) continue;
 				} else if (
-					!grid.has(
-						nextX * resolution,
-						nextY * resolution,
-						nextZ * resolution,
-					)
+					!grid.has(nextX * resolution, nextY * resolution, nextZ * resolution)
 				) {
 					closedSet.add(neighborKey);
 					continue;

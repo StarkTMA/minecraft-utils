@@ -1,7 +1,7 @@
 import * as mc from "@minecraft/server";
-import { Level } from "./level";
-import { Branch } from "./branch";
 import { getNamespace } from "../namespace";
+import { Branch } from "./branch";
+import { Level } from "./level";
 import {
 	StateMachineEventRegister,
 	StateMachineEvents,
@@ -50,10 +50,7 @@ class StateMachine {
 				state: branch.levelState,
 				isActive: this.activeBranches.has(branch),
 			});
-			longestBranchName = Math.max(
-				longestBranchName,
-				branch.identifier.length,
-			);
+			longestBranchName = Math.max(longestBranchName, branch.identifier.length);
 			longestLevelName = Math.max(
 				longestLevelName,
 				level?.identifier.length ?? 0,
@@ -160,13 +157,10 @@ class StateMachine {
 
 		mc.world.afterEvents.entityDie.subscribe(
 			(event) => {
-				this.playersManager.onPlayerDeath(
-					event.deadEntity as mc.Player,
-					{
-						branches: this.branches,
-						activeBranches: this.activeBranches,
-					},
-				);
+				this.playersManager.onPlayerDeath(event.deadEntity as mc.Player, {
+					branches: this.branches,
+					activeBranches: this.activeBranches,
+				});
 			},
 			{ entityTypes: ["minecraft:player"] },
 		);

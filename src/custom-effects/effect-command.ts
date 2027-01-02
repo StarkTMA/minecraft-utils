@@ -1,9 +1,9 @@
 import {
 	CommandPermissionLevel,
-	CustomCommandParamType,
-	CustomCommandStatus,
 	type CustomCommand,
+	CustomCommandParamType,
 	type CustomCommandResult,
+	CustomCommandStatus,
 	type Entity,
 	type StartupEvent,
 	system,
@@ -86,10 +86,7 @@ export function registerEffectCommand(
 			}
 
 			if (!effectIds.includes(effect)) {
-				return result(
-					CustomCommandStatus.Failure,
-					`Unknown effect: ${effect}`,
-				);
+				return result(CustomCommandStatus.Failure, `Unknown effect: ${effect}`);
 			}
 
 			if (seconds < 0 || seconds > MAX_SECONDS) {
@@ -102,8 +99,7 @@ export function registerEffectCommand(
 			if (seconds === 0) {
 				system.run(() => {
 					for (const target of targets) {
-						if (target.isValid)
-							effects.removeEffect(target, effect);
+						if (target.isValid) effects.removeEffect(target, effect);
 					}
 				});
 				return result(

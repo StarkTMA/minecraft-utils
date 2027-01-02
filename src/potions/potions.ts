@@ -44,13 +44,7 @@ function emitParticle(
 	dimension.spawnParticle(particle, location, variables);
 }
 
-function splash({
-	dimension,
-	location,
-	color,
-	effect,
-	radius,
-}: Landing): void {
+function splash({ dimension, location, color, effect, radius }: Landing): void {
 	emitParticle(dimension, "minecraft:splash_spell_emitter", location, color, [
 		["splash_range", radius],
 		["splash_power", 1],
@@ -71,17 +65,11 @@ function linger(landing: Landing): void {
 			system.clearRun(handle);
 			return;
 		}
-		emitParticle(
-			dimension,
-			"minecraft:mobspell_lingering",
-			location,
-			color,
-			[
-				["cloud_lifetime", lifetime / 20],
-				["cloud_radius", currentRadius],
-				["particle_multiplier", currentRadius / landing.radius],
-			],
-		);
+		emitParticle(dimension, "minecraft:mobspell_lingering", location, color, [
+			["cloud_lifetime", lifetime / 20],
+			["cloud_radius", currentRadius],
+			["particle_multiplier", currentRadius / landing.radius],
+		]);
 		if (age < 20) return;
 
 		for (const entity of customEffects.getTargetsInRadius(
@@ -143,10 +131,7 @@ export class Potions {
 					const effect = params as EffectObject;
 					const handler = map.get(effect.id);
 					if (handler) handler.add(event.source, effect);
-					else
-						console.warn(
-							`Potion effect "${effect.id}" is not registered.`,
-						);
+					else console.warn(`Potion effect "${effect.id}" is not registered.`);
 				},
 			},
 		);
@@ -178,9 +163,7 @@ export class Potions {
 			families.includes(type),
 		)?.[1];
 		if (!handler || !land) {
-			console.warn(
-				`Thrown potion "${families.join(", ")}" is not registered.`,
-			);
+			console.warn(`Thrown potion "${families.join(", ")}" is not registered.`);
 			return;
 		}
 

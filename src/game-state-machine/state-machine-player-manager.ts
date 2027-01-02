@@ -1,8 +1,8 @@
 import * as mc from "@minecraft/server";
+import { Branch } from "./branch";
+import { Level } from "./level";
 import { PlayerDatabase } from "./player-database";
 import { PlayerObject, PlayerState } from "./types";
-import { Level } from "./level";
-import { Branch } from "./branch";
 
 export class StateMachinePlayerManager {
 	private playerDatabase: PlayerDatabase = PlayerDatabase.getInstance();
@@ -44,10 +44,7 @@ export class StateMachinePlayerManager {
 				level: playerObject.playerLevel,
 				state: playerObject.playerState,
 			});
-			longestPlayerName = Math.max(
-				longestPlayerName,
-				player.nameTag.length,
-			);
+			longestPlayerName = Math.max(longestPlayerName, player.nameTag.length);
 			longestBranchName = Math.max(
 				longestBranchName,
 				playerObject.branch.length,
@@ -68,8 +65,7 @@ export class StateMachinePlayerManager {
 	}
 
 	private registerNewPlayer(player: mc.Player) {
-		const { branch: mainBranch, level: mainLevel0 } =
-			this.getMainDefaults();
+		const { branch: mainBranch, level: mainLevel0 } = this.getMainDefaults();
 		if (!mainBranch || !mainLevel0) return;
 		if (!this.playerDatabase.hasObject(player.id)) {
 			this.playerDatabase.addObject({
@@ -95,10 +91,7 @@ export class StateMachinePlayerManager {
 			playerObject.playerState = PlayerState.ExitPlayer;
 		} else if (playerObject.playerLevel !== currentLevel.identifier) {
 			const oldLevel = branch.getLevel(playerObject.playerLevel);
-			if (
-				oldLevel &&
-				playerObject.playerState === PlayerState.ExitPlayer
-			) {
+			if (oldLevel && playerObject.playerState === PlayerState.ExitPlayer) {
 				oldLevel.eventTrigger.triggerPlayerLeaveLevel(player);
 			}
 
@@ -141,8 +134,7 @@ export class StateMachinePlayerManager {
 		const playerObject = this.playerDatabase.getObject(player.id);
 		if (!playerObject) return;
 
-		const { branch: mainBranch, level: mainLevel0 } =
-			this.getMainDefaults();
+		const { branch: mainBranch, level: mainLevel0 } = this.getMainDefaults();
 
 		let branch = branches.branches.get(playerObject.branch);
 		if (!branch) {

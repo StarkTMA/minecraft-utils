@@ -5,15 +5,15 @@
  */
 
 import {
-	Player,
 	ButtonState,
 	EquipmentSlot,
 	InputButton,
 	ItemStack,
+	Player,
 	Vector3,
 } from "@minecraft/server";
-import { EntityWrapper, EntityEvents } from "./entity-wrapper";
 import type { EntityManager } from "./entity-manager";
+import { EntityEvents, EntityWrapper } from "./entity-wrapper";
 
 export enum PlayerEvents {
 	// Unified Entity Events

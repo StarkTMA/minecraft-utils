@@ -15,7 +15,10 @@ export class Vector {
 		return result as T;
 	}
 
-	static add<T extends Vector3 | Vector2 | VectorXZ>(v1: T, ...vectors: T[]): T {
+	static add<T extends Vector3 | Vector2 | VectorXZ>(
+		v1: T,
+		...vectors: T[]
+	): T {
 		const result = Vector.copy(v1);
 		for (const v of vectors) {
 			result.x += v.x;
@@ -29,7 +32,10 @@ export class Vector {
 		return result;
 	}
 
-	static subtract<T extends Vector3 | Vector2 | VectorXZ>(v1: T, ...vectors: T[]): T {
+	static subtract<T extends Vector3 | Vector2 | VectorXZ>(
+		v1: T,
+		...vectors: T[]
+	): T {
 		const result = Vector.copy(v1);
 		for (const v of vectors) {
 			result.x -= v.x;
@@ -77,7 +83,10 @@ export class Vector {
 		return Vector.scalarDivide(v, mag);
 	}
 
-	static distance<T extends Vector3 | Vector2 | VectorXZ>(v1: T, v2: T): number {
+	static distance<T extends Vector3 | Vector2 | VectorXZ>(
+		v1: T,
+		v2: T,
+	): number {
 		const diff = Vector.subtract(v1, v2);
 		return Vector.magnitude(diff);
 	}

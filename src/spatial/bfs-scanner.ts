@@ -118,7 +118,14 @@ export class BFSScanner {
 		const deltaX = [1, -1, 0, 0, 0, 0];
 		const deltaY = [0, 0, 0, 0, 1, -1];
 		const deltaZ = [0, 0, 1, -1, 0, 0];
-		const strideOffsets = [strideX, -strideX, strideZ, -strideZ, strideY, -strideY];
+		const strideOffsets = [
+			strideX,
+			-strideX,
+			strideZ,
+			-strideZ,
+			strideY,
+			-strideY,
+		];
 		const maxStep = sizeY === 1 ? 4 : 6;
 
 		// ------------------------------------------------------------------
@@ -168,7 +175,11 @@ export class BFSScanner {
 		visited[seedIndex] = 1;
 
 		if (
-			scanResult?.has(currentWorldPos.x, currentWorldPos.y, currentWorldPos.z) &&
+			scanResult?.has(
+				currentWorldPos.x,
+				currentWorldPos.y,
+				currentWorldPos.z,
+			) &&
 			!forceRescan
 		) {
 			queue.push(seedIndex);
