@@ -1,6 +1,7 @@
 import {
 	type Dimension,
 	type Entity,
+	EntityTypeFamilyComponent,
 	MolangVariableMap,
 	type RGBA,
 	type StartupEvent,
@@ -8,11 +9,23 @@ import {
 	type Vector3,
 	world,
 } from "@minecraft/server";
-import type { Effect, EffectObject } from "../custom-effects";
+import {
+	customEffects,
+	type Effect,
+	type EffectConfig,
+	type EffectObject,
+} from "../custom-effects";
 import { hexToRgba } from "../math";
 import { namespaced } from "../namespace";
 
-const EXCLUDED = ["minecraft:item", "minecraft:arrow", "minecraft:xp_orb"];
+export interface Landing {
+	readonly dimension: Dimension;
+	readonly location: Vector3;
+	readonly color: string;
+	readonly effect: EffectObject;
+	readonly radius: number;
+	readonly lifetime: number;
+}
 
 function readNumber(entity: Entity, name: string): number {
 	return entity.getProperty(namespaced(name)) as number;
@@ -31,17 +44,23 @@ function emitParticle(
 	dimension.spawnParticle(particle, location, variables);
 }
 
-function spawnCloud(
-	dimension: Dimension,
-	location: Vector3,
-	color: string,
-	effect: EffectObject,
-	startRadius: number,
-	startLifetime: number,
-	handler: Effect,
-): void {
-	let radius = startRadius;
-	let lifetime = startLifetime;
+function splash({
+	dimension,
+	location,
+	color,
+	effect,
+	radius,
+}: Landing): void {
+	emitParticle(dimension, "minecraft:splash_spell_emitter", location, color, [
+		["splash_range", radius],
+		["splash_power", 1],
+	]);
+	customEffects.addEffectInRadius(dimension, location, radius, effect);
+}
+
+function linger(landing: Landing): void {
+	const { dimension, location, color, effect } = landing;
+	let { radius, lifetime } = landing;
 	let age = 0;
 	const cooldown = new Set<string>();
 
@@ -60,18 +79,18 @@ function spawnCloud(
 			[
 				["cloud_lifetime", lifetime / 20],
 				["cloud_radius", currentRadius],
-				["particle_multiplier", currentRadius / startRadius],
+				["particle_multiplier", currentRadius / landing.radius],
 			],
 		);
 		if (age < 20) return;
 
-		for (const entity of dimension.getEntities({
+		for (const entity of customEffects.getTargetsInRadius(
+			dimension,
 			location,
-			maxDistance: currentRadius + 1,
-			excludeTypes: EXCLUDED,
-		})) {
+			currentRadius + 1,
+		)) {
 			if (cooldown.has(entity.id)) continue;
-			handler.add(entity, effect);
+			customEffects.addEffect(entity, effect);
 			radius = Math.max(0, radius - 0.5);
 			lifetime = Math.max(1, lifetime - 100);
 			cooldown.add(entity.id);
@@ -82,18 +101,39 @@ function spawnCloud(
 
 export class Potions {
 	private readonly byId = new Map<string, Effect>();
-	private readonly byIndex: Effect[] = [];
+	private readonly landings = new Map<string, (landing: Landing) => void>([
+		["splash", splash],
+		["lingering", linger],
+	]);
+
+	onLand(type: string, land: (landing: Landing) => void): void {
+		this.landings.set(type, land);
+	}
 
 	add(...effects: Effect[]): this {
 		for (const effect of effects) {
 			this.byId.set(effect.id, effect);
-			this.byIndex.push(effect);
 		}
 		return this;
 	}
 
-	register(startup: StartupEvent, effects?: Iterable<Effect>): void {
-		if (effects) this.add(...effects);
+	register(
+		startup: StartupEvent,
+		effects: Iterable<Effect | EffectConfig> = [],
+	): void {
+		let hasConfigs = false;
+		for (const effect of effects) {
+			if ("add" in effect) {
+				this.add(effect);
+			} else {
+				this.add(customEffects.registerEffect(effect));
+				hasConfigs = true;
+			}
+		}
+		if (hasConfigs) {
+			customEffects.registerCommand(startup);
+			customEffects.start();
+		}
 
 		const map = this.byId;
 		startup.itemComponentRegistry.registerCustomComponent(
@@ -101,7 +141,12 @@ export class Potions {
 			{
 				onConsume(event, { params }) {
 					const effect = params as EffectObject;
-					map.get(effect.id)?.add(event.source, effect);
+					const handler = map.get(effect.id);
+					if (handler) handler.add(event.source, effect);
+					else
+						console.warn(
+							`Potion effect "${effect.id}" is not registered.`,
+						);
 				},
 			},
 		);
@@ -115,34 +160,6 @@ export class Potions {
 		});
 	}
 
-	splash(
-		dimension: Dimension,
-		location: Vector3,
-		effect: EffectObject,
-		range: number,
-		color?: string,
-	): void {
-		const handler = this.byId.get(effect.id);
-		emitParticle(
-			dimension,
-			"minecraft:splash_spell_emitter",
-			location,
-			color ?? handler?.color ?? "#ffffff",
-			[
-				["splash_range", range],
-				["splash_power", 1],
-			],
-		);
-		if (!handler) return;
-		for (const entity of dimension.getEntities({
-			location,
-			maxDistance: range,
-			excludeTypes: EXCLUDED,
-		})) {
-			handler.add(entity, effect);
-		}
-	}
-
 	private onHit(projectile: Entity): void {
 		if (
 			!projectile.isValid ||
@@ -150,40 +167,40 @@ export class Potions {
 		) {
 			return;
 		}
-		const handler = this.byIndex[readNumber(projectile, "effect_id")];
-		if (!handler) return;
-
-		const type = readNumber(projectile, "type");
-		const color = handler.color ?? "#ffffff";
-		const { dimension } = projectile;
-		const location = {
-			...projectile.location,
-			y: projectile.location.y + 0.1,
-		};
-		const effect: EffectObject = {
-			id: handler.id,
-			amplifier: readNumber(projectile, "amplifier"),
-			duration: readNumber(projectile, "duration"),
-		};
-
-		if (type === 1) {
-			const range = readNumber(projectile, "splash_range");
-			projectile.remove();
-			this.splash(dimension, location, effect, range, color);
-		} else if (type === 2) {
-			const radius = readNumber(projectile, "lingering_radius");
-			const lifetime = readNumber(projectile, "lingering_lifetime");
-			projectile.remove();
-			spawnCloud(
-				dimension,
-				location,
-				color,
-				effect,
-				radius,
-				lifetime,
-				handler,
+		const families =
+			projectile
+				.getComponent(EntityTypeFamilyComponent.componentId)
+				?.getTypeFamilies() ?? [];
+		const handler = [...this.byId.values()].find(({ id }) =>
+			families.includes(id),
+		);
+		const land = [...this.landings].find(([type]) =>
+			families.includes(type),
+		)?.[1];
+		if (!handler || !land) {
+			console.warn(
+				`Thrown potion "${families.join(", ")}" is not registered.`,
 			);
+			return;
 		}
+
+		const landing: Landing = {
+			dimension: projectile.dimension,
+			location: {
+				...projectile.location,
+				y: projectile.location.y + 0.1,
+			},
+			color: handler.color ?? "#ffffff",
+			effect: {
+				id: handler.id,
+				amplifier: readNumber(projectile, "amplifier"),
+				duration: readNumber(projectile, "duration"),
+			},
+			radius: readNumber(projectile, "radius"),
+			lifetime: readNumber(projectile, "lifetime"),
+		};
+		projectile.remove();
+		land(landing);
 	}
 }
 

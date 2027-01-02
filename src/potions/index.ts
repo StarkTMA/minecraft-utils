@@ -1,1 +1,1 @@
-export { Potions, potions } from "./potions";
+export { type Landing, Potions, potions } from "./potions";

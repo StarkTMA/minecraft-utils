@@ -43,7 +43,7 @@ Runtime system for defining and managing custom status effects on entities. `Cus
 
 ### `@starktma/minecraft-utils/potions`
 
-Standalone delivery runtime for custom drinkable, splash, and lingering potions. `potions.register(startup, effects?)` wires the `<namespace>:potion_effect` item component (matched by `id`) and `<namespace>:potion_projectile` hit handling (indexed by `effect_id` using `effect.color`), reusing `Effect` and `EffectObject` from `custom-effects`. Also provides `potions.add(...effects)` and `potions.splash(...)`.
+Standalone delivery runtime for custom drinkable, splash, and lingering potions. `potions.register(startup, effects?)` wires the `<namespace>:potion_effect` item component (matched by `id`) and `<namespace>:potion_projectile` hit handling (matched by entity family: the effect's `id`, then the thrown type; uses `effect.color`), reusing `Effect` and `EffectObject` from `custom-effects`. `splash` and `lingering` are built in, and `potions.onLand(type, land)` adds another thrown type. Also provides `potions.add(...effects)`.
 
 ### `@starktma/minecraft-utils/database`
 

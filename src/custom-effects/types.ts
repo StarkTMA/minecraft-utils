@@ -13,9 +13,12 @@ export interface EffectConfig {
 	sounds?: { ambient?: string; start?: string; end?: string };
 	particleType?: string;
 	excludedTypes?: string[];
+	prevents?: string[];
+	tickInterval?: number;
 	onTick?: (entity: Entity, effect: EffectObject) => void;
 	onAdd?: (entity: Entity, effect: EffectObject) => void;
 	onRemove?: (entity: Entity) => void;
+	onForget?: (entityId: string) => void;
 }
 
 export interface Effect {

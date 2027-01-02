@@ -1,10 +1,13 @@
 import {
+	type Dimension,
 	Entity,
+	EntityHealthComponent,
 	EntityItemComponent,
 	MolangVariableMap,
 	RGBA,
 	type StartupEvent,
 	system,
+	type Vector3,
 	world,
 } from "@minecraft/server";
 import { hexToRgba } from "../math";
@@ -66,7 +69,11 @@ export class CustomEffects {
 		this.afterAddEvents.push(event);
 	}
 
-	addEffect(entity: Entity, effect: EffectObject): void {
+	addEffect(
+		entity: Entity,
+		{ id, amplifier, duration, hideParticles }: EffectObject,
+	): void {
+		const effect = { id, amplifier, duration, hideParticles };
 		const config = this.configs.get(effect.id);
 		if (!config) {
 			this.send("add", { entity: entity.id, effect });
@@ -78,6 +85,9 @@ export class CustomEffects {
 			)
 		)
 			return;
+		const health = entity.getComponent(EntityHealthComponent.componentId);
+		if (health?.currentValue === 0) return;
+		if (this.isPrevented(entity, effect.id)) return;
 		if (
 			this.beforeAddEvents.some(
 				(event) => event(entity, effect) === false,
@@ -102,6 +112,34 @@ export class CustomEffects {
 		}
 	}
 
+	addEffectInRadius(
+		dimension: Dimension,
+		location: Vector3,
+		radius: number,
+		effect: EffectObject,
+	): void {
+		for (const entity of this.getTargetsInRadius(
+			dimension,
+			location,
+			radius,
+		)) {
+			this.addEffect(entity, effect);
+		}
+	}
+
+	getTargetsInRadius(
+		dimension: Dimension,
+		location: Vector3,
+		radius: number,
+	): Entity[] {
+		return dimension.getEntities({
+			location,
+			maxDistance: radius,
+			excludeFamilies: ["inanimate"],
+			excludeTypes: DEFAULT_EXCLUDED_TYPES,
+		});
+	}
+
 	removeEffect(entity: Entity, id: string): void {
 		const config = this.configs.get(id);
 		if (!config) {
@@ -118,9 +156,10 @@ export class CustomEffects {
 	}
 
 	removeAllEffects(entity: Entity): void {
-		const db = this.database(entity);
-		const effects = db.getAllObjects();
+		const effects = this.getEffects(entity);
+		if (effects.length === 0) return;
 
+		const db = this.database(entity);
 		db.eraseAllObjects();
 		db.forceSave();
 		this.untrack(entity.id);
@@ -186,9 +225,23 @@ export class CustomEffects {
 		world.afterEvents.worldLoad.subscribe(() =>
 			world.getAllPlayers().forEach((player) => this.track(player)),
 		);
-		world.afterEvents.entityDie.subscribe(({ deadEntity }) =>
-			this.untrack(deadEntity.id),
+		world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+			this.removeAllEffects(deadEntity);
+			this.forget(deadEntity.id);
+		});
+		world.afterEvents.entityRemove.subscribe(({ removedEntityId }) =>
+			this.forget(removedEntityId),
 		);
+		world.afterEvents.playerLeave.subscribe(({ playerId }) =>
+			this.forget(playerId),
+		);
+		world.beforeEvents.effectAdd.subscribe((event) => {
+			const { entity, effectType } = event;
+			const id = effectType.includes(":")
+				? effectType
+				: `minecraft:${effectType}`;
+			if (this.isPrevented(entity, id)) event.cancel = true;
+		});
 		world.afterEvents.itemCompleteUse.subscribe((event) => {
 			if (event.itemStack.typeId === "minecraft:milk_bucket")
 				this.removeAllEffects(event.source);
@@ -213,7 +266,16 @@ export class CustomEffects {
 		for (const effect of effects) {
 			if (!db.hasObject(effect.id)) continue;
 			const config = this.configs.get(effect.id);
-			config?.onTick?.(entity, effect);
+			if (system.currentTick % (config?.tickInterval ?? 1) === 0) {
+				try {
+					config?.onTick?.(entity, effect);
+				} catch (error) {
+					console.error(
+						`Custom effect "${effect.id}" failed:`,
+						error,
+					);
+				}
+			}
 
 			const current = db.getObject(effect.id);
 			if (!current) continue;
@@ -270,6 +332,18 @@ export class CustomEffects {
 		this.databases.get(id)?.dispose();
 		this.databases.delete(id);
 		this.tracked.delete(id);
+	}
+
+	private forget(entityId: string): void {
+		this.untrack(entityId);
+		for (const config of this.configs.values())
+			config.onForget?.(entityId);
+	}
+
+	private isPrevented(entity: Entity, effectId: string): boolean {
+		return this.getEffects(entity).some(({ id }) =>
+			this.configs.get(id)?.prevents?.includes(effectId),
+		);
 	}
 
 	private end(entity: Entity, config: EffectConfig | undefined): void {
