@@ -8,7 +8,7 @@ TypeScript utilities for the Minecraft Bedrock Script API. Each module is its ow
 | `@starktma/minecraft-utils/math`               | `Vector`, `Trigonometry`, `clamp`, `inRange`, `hexToRgba`, `Perlin2D`                                                                                   |
 | `@starktma/minecraft-utils/spatial`            | `GraphSearch`, `BFSScanner`, `VolumeScanResult`, `AStarPathfinder`, `getBlocksInASphere`, `getBlocksInRadius`                                           |
 | `@starktma/minecraft-utils/blocks`             | `BlockCompanion`                                                                                                                                        |
-| `@starktma/minecraft-utils/helpers`            | `StructuresManager`, inventory save/restore, entity-relative positions, grid snapping, `displayActionbar`, `exchangeHeldItem`, `TickLock`               |
+| `@starktma/minecraft-utils/helpers`            | `ContainerItems`, `StructuresManager`, entity-relative positions, grid snapping, `displayActionbar`, `TickLock`                                         |
 | `@starktma/minecraft-utils/custom-effects`     | `CustomEffects`, `customEffects`, `DEFAULT_EXCLUDED_TYPES`                                                                                              |
 | `@starktma/minecraft-utils/potions`            | `Potions`, `potions`                                                                                                                                    |
 | `@starktma/minecraft-utils/database`           | `SimpleDatabase`, `SimpleObject`                                                                                                                        |
@@ -35,7 +35,17 @@ Lifecycle management for custom blocks paired with backing entities (requires `@
 
 ### `@starktma/minecraft-utils/helpers`
 
-Small, mostly stateless Bedrock utility helpers. Includes `StructuresManager` for structure rotation enum mapping and center-offset rotation math, `saveInventory` / `restoreInventory` for persisting entity equipment and inventory through temporary chest structures, `exchangeHeldItem` for workstation item exchanges, `TickLock` for leak-free expiring cooldown maps, `getPositionRelative` / `getRelativeMovementDirection` for entity-facing coordinate math, `snapYawToGrid` / `snapLocationToGrid`, and `displayActionbar`.
+Small, mostly stateless Bedrock utility helpers. Includes `StructuresManager` for structure rotation enum mapping and center-offset rotation math, `ContainerItems` for everything to do with items and inventories, `TickLock` for leak-free expiring cooldown maps, `getPositionRelative` / `getRelativeMovementDirection` for entity-facing coordinate math, `snapYawToGrid` / `snapLocationToGrid`, and `displayActionbar`.
+
+`count`, `take`, `takeOne` and `replace` work on any `Container`. `match` is an item ID, or a function such as `(item) => item.hasTag("minecraft:planks")`:
+
+- `count(container, match)` returns how many items match.
+- `take(container, match, amount)` takes up to `amount` across stacks and returns how many it took.
+- `takeOne(container, match, replacementId?)` takes one and returns it. The replacement, such as an empty bucket, goes in its slot, or elsewhere in the container if the stack has more left. A stack is skipped if its replacement has no room.
+- `replace(container, match, replacement)` swaps the first matching stack for `replacement` and returns the old one.
+- `giveOrDrop(entity, item)` adds the item to the entity's inventory and drops what doesn't fit.
+- `exchangeHeld(player, held, give?, { giveInCreative }?)` uses up one held item and gives `give` in return. Creative players keep theirs, and only get `give` with `giveInCreative`.
+- `saveInventory(entity, id, clear?)` saves the inventory, armor and offhand under `id`, and empties them if `clear` is true. `restoreInventory(entity, id)` puts everything back in the same slots and deletes the save. Both briefly place two chests in the world, and return `false` without changing anything if they can't.
 
 ### `@starktma/minecraft-utils/custom-effects`
 
@@ -65,7 +75,7 @@ src/
   math/                   vector, trigonometry, numbers, color, perlin-2d
   spatial/                graph-search, bfs-scanner, volume-scan-result, a-star-pathfinder, block-queries
   blocks/                 block-companion
-  helpers/                structures-manager, display, entity-relative, grid, inventory
+  helpers/                structures-manager, container-items, display, entity-relative, grid, tick-lock
   custom-effects/         custom-effects, effect-command, effect-database, types
   potions/                potions
   database/               database-manager, simple-database, types
